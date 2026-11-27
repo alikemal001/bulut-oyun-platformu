@@ -15,7 +15,7 @@ class Repository:
     def __init__(self):
         self.__persons: dict[str, Person] = {}
 
-        with open("repository.json", "r", encoding="utf-8") as f:
+        with open("veriTabani.json", "r", encoding="utf-8") as f:
             dosya = json.load(f)
             for k_id, degerler in dosya.items():
                 self.__persons[k_id] = Person(
@@ -61,7 +61,7 @@ class Repository:
         for k_id, p in self.__persons.items():
             veri[k_id]= [p.nick_name, p.salt, p.password_hash]
 
-        with open("repository.json", "w", encoding="utf-8") as f:
+        with open("veriTabani.json", "w", encoding="utf-8") as f:
             json.dump(veri, f, indent=4, ensure_ascii=False)
 
     #Nick name ile arama
@@ -80,6 +80,8 @@ class Repository:
     #Giriş Yapma
     def login_player(self,nick,password):
         p = self.search_name(nick)
+        if isinstance(p,Person)!=True:
+            return p
         salt = p.salt
         password_hash = hashlib.pbkdf2_hmac(
             "sha256",
@@ -88,6 +90,6 @@ class Repository:
             100000,
         ).hex()
 
-        if password != str(password_hash):
+        if password_hash != p.password_hash:
             return 4, Repository.error_codes[4]
         return p
