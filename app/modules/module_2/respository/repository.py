@@ -2,34 +2,92 @@ import random
 import json
 import os
 import hashlib
+from .person import Person
+
 
 class Repository:
-    error_codes = {0:"Geçersiz Kullanıcı Adı",1:"Farklı Şifre"}
+    error_codes = { 0: "Aynı İsimli Kullanıcı Mevcut",
+                    1: "Farklı Şifre",
+                    2: "Kullanıcı Bulunamadı",
+                    3: "ID mevcut Değil",
+                    4: "Başarısız Giriş"}
+
     def __init__(self):
-        with open("respository.json","r",encoding="utf-8") as f:
-            self.dosya = json.load(f)
+        self.__persons: dict[str, Person] = {}
 
-    def create_player_id(self):
+        with open("repository.json", "r", encoding="utf-8") as f:
+            dosya = json.load(f)
+            for k_id, degerler in dosya.items():
+                self.__persons[k_id] = Person(
+                    k_id, degerler[0], degerler[1], degerler[2]
+                )
+
+        #ID Oluşturma
+    def create_player_id(self) -> str:
+        #ID Kontrolü
         while True:
-            id = random.randrange(100000 , 999999)
-            if id not in self.dosya:
-                break
-        return id
+            yeni_id = str(random.randrange(100000, 999999))
+            if yeni_id not in self.__persons:
+                return yeni_id
 
-    def register_player(self,id,nick_name,password,password_again):
-        for idler,degerler in self.dosya:
-            if degerler[0]==nick_name:
-                code,error = Repository.error_codes[0]
-                return code,error
-        if password !=password_again:
-            code,error = Repository.error_codes[1]
-            
-        salt = os.urandom(16)
+        #Kayıt Olma
+    def register_player(self, nick_name: str, password: str, password_again: str):
+        kontrol = self.search_name(nick_name)
+        if isinstance(kontrol,Person):
+            return 0, Repository.error_codes[0]
+
+        #Şifre eşleşme kontrolü
+        if password != password_again:
+            return 1, Repository.error_codes[1]
+
+        #Benzersiz ID ve şifre hashleme
+        yeni_id = self.create_player_id()
+        salt = os.urandom(16).hex()
         password_hash = hashlib.pbkdf2_hmac(
             "sha256",
             password.encode("utf-8"),
-            salt,
-            100000
-        )
+            bytes.fromhex(salt),
+            100000,
+        ).hex()
 
-        self.dosya[id] = [nick_name,salt,password_hash]
+        #Person nesnesi olarak ekle ve dosyaya kaydet
+        self.__persons[yeni_id] = Person(yeni_id, nick_name, salt, password_hash)
+        self.save()
+        return None, self.__persons[yeni_id]
+
+    #Kayıt
+    def save(self):
+        veri = {}
+        for k_id, p in self.__persons.items():
+            veri[k_id]= [p.nick_name, p.salt, p.password_hash]
+
+        with open("repository.json", "w", encoding="utf-8") as f:
+            json.dump(veri, f, indent=4, ensure_ascii=False)
+
+    #Nick name ile arama
+    def search_name(self,nick):
+        for p in self.__persons.values():
+            if nick == p.nick_name:
+                return p
+        return 2, Repository.error_codes[2]
+
+    #ID ile arama(Dışarı Açacağımız yoksa gerek yok)
+    def search_id(self,id):
+        if id in self.__persons.keys():
+            return self.__persons[id]
+        return 3, Repository.error_codes[3]
+
+    #Giriş Yapma
+    def login_player(self,nick,password):
+        p = self.search_name(nick)
+        salt = p.salt
+        password_hash = hashlib.pbkdf2_hmac(
+            "sha256",
+            password.encode("utf-8"),
+            bytes.fromhex(salt),
+            100000,
+        ).hex()
+
+        if password != str(password_hash):
+            return 4, Repository.error_codes[4]
+        return p
