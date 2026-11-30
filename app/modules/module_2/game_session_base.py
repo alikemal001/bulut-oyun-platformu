@@ -1,6 +1,5 @@
 from abc import ABC,abstractmethod
 import random
-from datetime import datetime, timedelta
 from Servis import Sunucu
 
 class GameSessionBase(ABC):
@@ -16,8 +15,7 @@ class GameSessionBase(ABC):
         self.__duration_minutes = 0
         self.__session_id = self.session_id_uretme()
         self.session_id_kaydetme(self.__player_id,self.__session_id)
-        self.status = Sunucu.oturum_baslatma(self.__player_id)
-        self.__baslama_bitis_durdurma = {"pause_time_sec":0}
+        self.__status = Sunucu.oturum_baslat(self.__player_id)
 
     @property
     def session_id(self):
@@ -29,20 +27,16 @@ class GameSessionBase(ABC):
 
     @property
     def status(self):
-        self.__status = Sunucu.durum_kontrol(self.__player_id)
+        if self.__status == "finished":
+            return self.__status
+        self.__status,sira = Sunucu.sira_bilgisi(self.__player_id)
         return self.__status
-
-    @status.setter
-    def status(self):
-        if self.status == "running":
-            self.baslatma()
-        
 
     @classmethod
     def session_id_uretme(cls):
         while True:
             cache_id = random.randint(100000,999999)
-            if cache_id not in cls.session_id_katalog.values():
+            if not any(cache_id in oturumlar for oturumlar in cls.session_id_katalog.values()):
                 return cache_id
     @classmethod
     def session_id_kaydetme(cls,id,session_id):
@@ -52,12 +46,15 @@ class GameSessionBase(ABC):
     def maliyet(self):
         pass
 
-    def baslatma(self):
-        self.__baslama_bitis_durdurma["start"] = datetime.now()
+    def pause(self): 
+        self.__status,gecen_zaman = Sunucu.pause(self.__player_id)
+        self.__duration_minutes += gecen_zaman
 
-    def paused(self):
-        self.__status = Sunucu.paused(self.__player_id)
-        self.__paused_time = datetime.now()
+    def resume(self):
+        self.__status = Sunucu.resume(self.__player_id)
 
-    def resume():
-        pass
+    def finished(self):
+        self.__status,gecen_zaman = Sunucu.finish(self.__player_id)
+        if gecen_zaman != None:
+            self.__duration_minutes += gecen_zaman
+
