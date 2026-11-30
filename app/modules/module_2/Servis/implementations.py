@@ -1,13 +1,14 @@
 from datetime import datetime
 class Sunucu:
     kapasite = 1000
-    oynayanlar = []
-    normal_kuyruk = []
-    oncelikli_kuyruk = []
-    duraklatilanlar = []
-    sira_onceliklide = True  # True: öncelikli kuyruktan al, False: normal kuyruktan al
-    start_time = {}
+    oynayanlar = [] #Oynayan oyuncular
+    normal_kuyruk = [] #Sıra bekleyenler
+    oncelikli_kuyruk = [] #Resume Diyip Sırada bekleyenler
+    duraklatilanlar = [] #Paused
+    sira_onceliklide = True  
+    start_time = {}#Her oyuncunun Başlangıç zamanı
 
+    #Oturumu Başlatan metot
     @classmethod
     def oturum_baslat(cls, player_id):
         if (player_id in cls.oynayanlar or player_id in cls.normal_kuyruk or
@@ -20,6 +21,7 @@ class Sunucu:
         cls.normal_kuyruk.append(player_id)
         return "queued"
 
+    #Durum ve Sıra Bilgisi
     @classmethod
     def sira_bilgisi(cls, player_id):
         if player_id in cls.oynayanlar:
@@ -32,6 +34,7 @@ class Sunucu:
             return "paused", 0
         raise ValueError("Oturum bulunamadı.")
 
+    #Oynayanlardaki boş yerleri sırayla doldurma
     @classmethod
     def koltuk_doldur(cls):
         while len(cls.oynayanlar) < cls.kapasite and (cls.oncelikli_kuyruk or cls.normal_kuyruk):
@@ -45,17 +48,19 @@ class Sunucu:
                 cls.running(alinan)
             cls.sira_onceliklide = not cls.sira_onceliklide
 
+    #Durdurma
     @classmethod
     def pause(cls, player_id):
         if player_id not in cls.oynayanlar:
             raise ValueError("Sadece aktif oynayan oturum duraklatılabilir.")
         cls.oynayanlar.remove(player_id)
         cls.duraklatilanlar.append(player_id)
-        gecen_sure_dakika = (datetime.now() - cls.start_time[player_id]).total_seconds() // 60
+        gecen_sure_dakika = (datetime.now() - cls.start_time[player_id]).total_seconds() // 60 
         cls.start_time[player_id] = None
         cls.koltuk_doldur()
         return "paused", gecen_sure_dakika
 
+    #Devam ettirme
     @classmethod
     def resume(cls, player_id):
         if player_id not in cls.duraklatilanlar:
@@ -68,6 +73,7 @@ class Sunucu:
         cls.oncelikli_kuyruk.append(player_id)
         return "queued"
 
+    #Bitirme
     @classmethod
     def finish(cls, player_id):
         if player_id in cls.oynayanlar:
@@ -88,6 +94,7 @@ class Sunucu:
             return "finished", gecen_sure_dakika
         return "finished", 0
 
+    #Running Durumundayken Başlangıç Saatini Kaydetme
     @classmethod
     def running(cls, player_id):
         cls.start_time[player_id] = datetime.now()

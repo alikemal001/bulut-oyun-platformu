@@ -5,7 +5,7 @@ import hashlib
 from .person import Person
 
 
-class Repository:
+class Authentication_System:
     error_codes = { 0: "Aynı İsimli Kullanıcı Mevcut",
                     1: "Farklı Şifre",
                     2: "Kullanıcı Bulunamadı",
@@ -34,11 +34,11 @@ class Repository:
     def register_player(self, nick_name: str, password: str, password_again: str):
         kontrol = self.search_name(nick_name)
         if isinstance(kontrol,Person):
-            return 0, Repository.error_codes[0]
+            return 0, Authentication_System.error_codes[0]
 
         #Şifre eşleşme kontrolü
         if password != password_again:
-            return 1, Repository.error_codes[1]
+            return 1, Authentication_System.error_codes[1]
 
         #Benzersiz ID ve şifre hashleme
         yeni_id = self.create_player_id()
@@ -69,13 +69,13 @@ class Repository:
         for p in self.__persons.values():
             if nick == p.nick_name:
                 return p
-        return 2, Repository.error_codes[2]
+        return 2, Authentication_System.error_codes[2]
 
     #ID ile arama(Dışarı Açacağımız yoksa gerek yok)
     def search_id(self,id):
         if id in self.__persons.keys():
             return self.__persons[id]
-        return 3, Repository.error_codes[3]
+        return 3, Authentication_System.error_codes[3]
 
     #Giriş Yapma
     def login_player(self,nick,password):
@@ -91,5 +91,5 @@ class Repository:
         ).hex()
 
         if password_hash != p.password_hash:
-            return 4, Repository.error_codes[4]
+            return 4, Authentication_System.error_codes[4]
         return p
