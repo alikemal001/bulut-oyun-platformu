@@ -99,3 +99,11 @@ class Sunucu:
     def running(cls, player_id):
         cls.start_time[player_id] = datetime.now()
         return "running"
+
+    @classmethod
+    def sure_yollama(cls, player_id):
+        if cls.start_time.get(player_id) is None:
+            return None
+        gecen_sure_dakika = (datetime.now() - cls.start_time[player_id]).total_seconds() // 60
+        cls.start_time[player_id] = datetime.now()
+        return gecen_sure_dakika

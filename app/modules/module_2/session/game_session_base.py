@@ -34,6 +34,9 @@ class GameSessionBase(ABC):
         self.__status,sira = Sunucu.sira_bilgisi(self.__player_id)
         return self.__status
 
+    def status_update(self,yeni):
+        self.__status = yeni
+
     @property
     def game_id(self):
         return self.__game_id
@@ -45,6 +48,8 @@ class GameSessionBase(ABC):
     #Sıra Okuma
     @property
     def sıra(self):
+        if self.__status == "finished":
+            return None
         self.__status,sira = Sunucu.sira_bilgisi(self.__player_id)
         if self.__status == "queued":
             return sira
@@ -91,3 +96,6 @@ class GameSessionBase(ABC):
         saat = sure//60
         dakika = sure %60
         return f"{saat}:{dakika}"
+
+    def sure_ekle(self,sure):
+        self.__duration_minutes+=sure

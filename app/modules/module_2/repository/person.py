@@ -2,7 +2,7 @@ import dataclasses
 
 @dataclasses
 class Person:
-    id= str
-    nick_name = str
-    salt = str
-    hash_pass = str
+    id: int
+    nick_name: str
+    salt: str
+    password_hash: str

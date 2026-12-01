@@ -23,10 +23,10 @@ class Authentication_System:
                 )
 
         #ID Oluşturma
-    def create_player_id(self) -> str:
+    def create_player_id(self) -> int:
         #ID Kontrolü
         while True:
-            yeni_id = str(random.randrange(100000, 999999))
+            yeni_id = random.randrange(100000, 999999)
             if yeni_id not in self.__persons:
                 return yeni_id
 
@@ -34,11 +34,11 @@ class Authentication_System:
     def register_player(self, nick_name: str, password: str, password_again: str):
         kontrol = self.search_name(nick_name)
         if isinstance(kontrol,Person):
-            return 0, Authentication_System.error_codes[0]
+            raise ValueError(Authentication_System.error_codes[0])
 
         #Şifre eşleşme kontrolü
         if password != password_again:
-            return 1, Authentication_System.error_codes[1]
+            raise ValueError(Authentication_System.error_codes[1])
 
         #Benzersiz ID ve şifre hashleme
         yeni_id = self.create_player_id()
@@ -69,19 +69,19 @@ class Authentication_System:
         for p in self.__persons.values():
             if nick == p.nick_name:
                 return p
-        return 2, Authentication_System.error_codes[2]
+        raise ValueError(Authentication_System.error_codes[2])
 
     #ID ile arama(Dışarı Açacağımız yoksa gerek yok)
     def search_id(self,id):
         if id in self.__persons.keys():
             return self.__persons[id]
-        return 3, Authentication_System.error_codes[3]
+        raise ValueError(Authentication_System.error_codes[3])
 
     #Giriş Yapma
     def login_player(self,nick,password):
         p = self.search_name(nick)
         if isinstance(p,Person)!=True:
-            return p
+            raise ValueError(Authentication_System.error_codes[4])
         salt = p.salt
         password_hash = hashlib.pbkdf2_hmac(
             "sha256",
@@ -91,5 +91,5 @@ class Authentication_System:
         ).hex()
 
         if password_hash != p.password_hash:
-            return 4, Authentication_System.error_codes[4]
+            raise ValueError(Authentication_System.error_codes[4])
         return p
