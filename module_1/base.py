@@ -107,3 +107,143 @@ class GameBase(ABC):
     # Alt sınıfın sistem gereksinimlerini sözlük olarak döndürmesini zorunlu kılar
     def get_system_requirements(self) -> dict:
         pass
+
+    @abstractmethod
+    # Aktif oyuncu sayısına göre ondalıklı sunucu yükü döndürecektir.
+    def calculate_server_load(self, active_players: int = 1) -> float:
+        pass
+
+    # Örnek metot: Oyun durumunu ALLOWED_TRANSITIONS kurallarına göre değiştirir.
+    def change_status(self, new_status: str) -> None: 
+        target = self.validate_status_name(new_status)  
+        if target == self._status:
+            return
+        if target not in self.ALLOWED_TRANSITIONS[self._status]:
+            raise InvalidStatusTransitionError(self._status, target)
+        self._status = target
+        self._touch()
+
+    # Oyunu yayına alır
+    def publish(self) -> None:
+        self.change_status("published")
+
+    # Oyunu bakım moduna alır
+    def set_maintenance(self) -> None:
+        self.change_status("maintenance")
+
+    # Oyunu katalogdan kaldırılmış duruma geçirir
+    def remove(self) -> None:
+        self.change_status("removed")
+
+    # Yayındaki oyunun oynanma sayısını belirtilen miktar kadar artırır
+    def increment_play_count(self, amount: int = 1) -> int:
+        if not self.is_playable():
+            raise GameNotPlayableError(self._game_id, self._status)
+        if isinstance(amount, bool) or not isinstance(amount, int) or amount <= 0:
+            raise GameValidationError("amount", "Artış miktarı pozitif tam sayı olmalıdır.")
+        self._play_count += amount
+        self._touch()
+        return self._play_count
+
+    # Oyunun şu an yayında ve oynanabilir olup olmadığını döndürür
+    def is_playable(self) -> bool:
+        return self._status == "published"
+
+    # Verilen kullanıcı yaşının bu oyun için yeterli olup olmadığını kontrol eder
+    def is_accessible_for_age(self, user_age: int) -> bool:
+        if isinstance(user_age, bool) or not isinstance(user_age, int) or user_age < 0:
+            raise GameValidationError("user_age", "Kullanıcı yaşı negatif olmayan tam sayı olmalıdır.")
+        return user_age >= self.TIER_LEVELS[self._min_tier]
+
+    # Oyunun temel özelliklerini sözlük formatında döndürür
+    def to_dict(self) -> dict:
+        return {
+            "game_id": self._game_id,
+            "title": self._title,
+            "genre": self._genre,
+            "min_tier": self._min_tier,
+            "play_count": self._play_count,
+            "status": self._status,
+            "game_type": self.get_game_type(),
+            "created_at": self._created_at,
+            "updated_at": self._updated_at,
+        }
+
+    # Oyun hakkında tek satırlık özet metni oluşturur
+    def get_summary(self) -> str:
+        return f"[{self._game_id}] {self._title} ({self.get_game_type()} | {self._genre}) - Durum: {self._status} | Yaş: {self._min_tier} | Oynanma: {self._play_count}"
+
+    # Son güncellenme zamanını şimdiki zamana çeker
+    def _touch(self) -> None:
+        self._updated_at = datetime.now().isoformat(timespec="seconds")
+
+    @classmethod
+    # Geçerli tüm oyun durumlarını döndürür
+    def get_valid_statuses(cls) -> tuple:
+        return cls.STATUS
+
+    @classmethod
+    # Geçerli tüm yaş seviyelerini döndürür
+    def get_valid_tiers(cls) -> tuple:
+        return tuple(cls.TIER_LEVELS.keys())
+
+    @classmethod
+    # Şimdiye kadar oluşturulan toplam oyun nesnesi sayısını döndürür
+    def get_total_created_games(cls) -> int:
+        return cls._total_created_games
+
+    @classmethod
+    # Oluşturulan oyun sayacını test amaçlı sıfırlar
+    def reset_created_counter(cls) -> None:
+        cls._total_created_games = 0
+
+    @staticmethod
+    # Metin alanlarının boş olmamasını ve uzunluk sınırlarını doğrular
+    def validate_text(value: str, field_name: str, min_len: int = 2, max_len: int = 120) -> str:
+        if not isinstance(value, str):
+            raise GameValidationError(field_name, "Metin türünde olmalıdır.")
+        cleaned = value.strip()
+        if len(cleaned) < min_len or len(cleaned) > max_len:
+            raise GameValidationError(field_name, f"Uzunluk {min_len} ile {max_len} karakter arasında olmalıdır.")
+        return cleaned
+
+    @staticmethod
+    # Yaş seviyesi etiketini doğrular
+    def validate_tier_name(tier: str) -> str:
+        if not isinstance(tier, str):
+            raise GameValidationError("min_tier", "Yaş seviyesi metin olmalıdır.")
+        normalized = tier.strip().lower()
+        if normalized not in GameBase.TIER_LEVELS:
+            raise GameValidationError("min_tier", f"Geçerli yaş seviyeleri: {', '.join(GameBase.TIER_LEVELS.keys())}")
+        return normalized
+
+    @staticmethod
+    # Oyun durum adını doğrular ve küçük harfe çevirir
+    def validate_status_name(status: str) -> str:
+        if not isinstance(status, str):
+            raise GameValidationError("status", "Durum metin olmalıdır.")
+        normalized = status.strip().lower()
+        if normalized not in GameBase.STATUS:
+            raise GameValidationError("status", f"Geçerli durumlar: {', '.join(GameBase.STATUS)}")
+        return normalized
+
+    @staticmethod
+    # İki yaş seviyesini karşılaştırarak ilkinin diğerine yetip yetmediğini döndürür
+    def compare_tiers(user_tier: str, required_tier: str) -> bool:
+        user_age_limit = GameBase.TIER_LEVELS[GameBase.validate_tier_name(user_tier)]
+        req_age_limit = GameBase.TIER_LEVELS[GameBase.validate_tier_name(required_tier)]
+        return user_age_limit >= req_age_limit
+
+    # Oyunun okunabilir metin temsilini döndürür
+    def __str__(self) -> str:
+        return self.get_summary()
+
+    # Oyunun geliştirici odaklı metin temsilini döndürür
+    def __repr__(self) -> str:
+        return f"{self.__class__.__name__}(game_id={self._game_id!r}, title={self._title!r}, status={self._status!r})"
+
+    # İki oyun nesnesini oyun kimliğine göre karşılaştırır
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, GameBase):
+            return False
+        return self._game_id == other._game_id
