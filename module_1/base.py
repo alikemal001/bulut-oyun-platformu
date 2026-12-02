@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 from datetime import datetime
 from .exceptions import GameNotPlayableError, GameValidationError, InvalidStatusTransitionError
-from repository import Repo
+from .repository.repo import Repo
 class GameBase(ABC):
     VALID_STATUS = ("draft", "published", "maintenance", "removed")
     TIER_LEVELS = {"3+": 3, "7+": 7, "12+": 12, "16+": 16, "18+": 18}
@@ -29,6 +29,15 @@ class GameBase(ABC):
     # Oyun kimliğini döndürür
     def game_id(self) -> str:
         return self._game_id
+
+    @game_id.setter
+    # Oyun kimliğini boşluksuz ve geçerli uzunlukta olacak şekilde günceller
+    def game_id(self, value: str) -> None:
+        cleaned = self.validate_text(value, "game_id", min_len=2, max_len=50)
+        if " " in cleaned:
+            raise GameValidationError("game_id", "Oyun kimliği boşluk içeremez.")
+        self._game_id = cleaned
+        self._touch()
     
     @property
     # Oyun başlığını döndürür
@@ -106,11 +115,6 @@ class GameBase(ABC):
     @abstractmethod
     # Alt sınıfın sistem gereksinimlerini sözlük olarak döndürmesini zorunlu kılar
     def get_system_requirements(self) -> dict:
-        pass
-
-    @abstractmethod
-    # Aktif oyuncu sayısına göre ondalıklı sunucu yükü döndürecektir.
-    def calculate_server_load(self, active_players: int = 1) -> float:
         pass
 
     # Örnek metot: Oyun durumunu ALLOWED_TRANSITIONS kurallarına göre değiştirir.
@@ -223,8 +227,8 @@ class GameBase(ABC):
         if not isinstance(status, str):
             raise GameValidationError("status", "Durum metin olmalıdır.")
         normalized = status.strip().lower()
-        if normalized not in GameBase.STATUS:
-            raise GameValidationError("status", f"Geçerli durumlar: {', '.join(GameBase.STATUS)}")
+        if normalized not in GameBase.VALID_STATUS:
+            raise GameValidationError("status", f"Geçerli durumlar: {', '.join(GameBase.VALID_STATUS)}")
         return normalized
 
     @staticmethod
