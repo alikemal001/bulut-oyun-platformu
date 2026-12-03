@@ -1,104 +1,160 @@
-from abc import ABC,abstractmethod
+from abc import ABC, abstractmethod
 import random
-from Servis import Server
+from datetime import datetime
+from repository import sessionRepository
+# Hem paket içinden (relative) hem de doğrudan module_2 dizininden çalışabilecek Server import'u
+try:
+    from ..Servis import Server
+except ImportError:
+    from Servis import Server
 
+veritabani = sessionRepository.SessionRepository()
+
+# Tüm oyun oturumu türleri için temel özellikleri ve ortak yaşam döngüsünü tanımlayan soyut sınıf
 class GameSessionBase(ABC):
     #geçmişte üretilen idlerin listesi
-    session_id_katalog={}
-    def __init__(self, player_id, game_id,server=None):
-        if int(player_id) > 999999 or int(player_id) < 100000:
-            raise ValueError("Geçersiz kullanıcı id")
-        self._player_id = player_id
+    session_id_katalog = veritabani.session_id_katalog()
 
-        if int(game_id) > 999999 or int(game_id) < 100000:
+    # Oyuncu/oyun ID'lerini doğrular, uygun sunucuyu seçer ve sunucuda oturumu başlatır
+    def __init__(self, player_id, game_id, server=None):
+        # player_id'nin bool olmadığını ve 6 haneli tam sayı olduğunu doğrula
+        if isinstance(player_id, bool):
+            raise ValueError("Geçersiz kullanıcı id")
+        try:
+            player_id_int = int(player_id)
+        except (TypeError, ValueError):
+            raise ValueError("Geçersiz kullanıcı id")
+        if player_id_int > 999999 or player_id_int < 100000:
+            raise ValueError("Geçersiz kullanıcı id")
+        self._player_id = player_id_int
+
+        # game_id'nin bool olmadığını ve 6 haneli tam sayı olduğunu doğrula
+        if isinstance(game_id, bool):
             raise ValueError("Geçersiz oyun id")
-        self._game_id = game_id
+        try:
+            game_id_int = int(game_id)
+        except (TypeError, ValueError):
+            raise ValueError("Geçersiz oyun id")
+        if game_id_int > 999999 or game_id_int < 100000:
+            raise ValueError("Geçersiz oyun id")
+        self._game_id = game_id_int
+
         self._duration_minutes = 0
         self._session_id = self.session_id_uretme()
+
+        # Sunucu verilmediyse en uygununu bul; Server nesnesiyse direkt kullan, bölge adıysa seç
         if server is None:
             self._server = Server.sunucu_bul()
+        elif isinstance(server, Server):
+            self._server = server
         else:
-            self._server=Server.sunucu_sec(server)
-        self._status = self._server.oturum_baslat(self.player_id)
-        self.session_id_kaydetme(self.player_id,self.session_id)
-        
+            self._server = Server.sunucu_sec(server)
 
+        self._oturum_turu = self.__class__.__name__
+
+        self._status = self._server.oturum_baslat(self.player_id)
+        self.session_id_kaydetme(self.session_id)
+
+        self._baslangic_zamani = self._baslangic_zamani = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+    # Oturumun benzersiz kimliğini döndürür
     @property
     def session_id(self):
         return self._session_id
 
+    # Oturumda şu ana kadar kaydedilmiş toplam süreyi dakika olarak döndürür
     @property
     def duration_minutes(self):
         return self._duration_minutes
 
-    #Durum Okuma
+    # Oturum bitmediyse sunucudan güncel durumu ("running", "queued", "paused") sorgular
     @property
     def status(self):
         if self._status == "finished":
             return self._status
-        self._status,sira = self._server.sira_bilgisi(self.player_id)
+        self._status, sira = self._server.sira_bilgisi(self.player_id)
         return self._status
 
+    # Oynanan oyunun ID'sini döndürür
     @property
     def game_id(self):
         return self._game_id
 
+    # Oturumu açan oyuncunun ID'sini döndürür
     @property
     def player_id(self):
         return self._player_id
 
-    #Sıra Okuma
+    # Oturum kuyruktaysa güncel sıra numarasını, değilse None döndürür
     @property
     def sira(self):
         if self._status == "finished":
             return None
-        self._status,sira = self._server.sira_bilgisi(self.player_id)
+        self._status, sira = self._server.sira_bilgisi(self.player_id)
         if self._status == "queued":
             return sira
+        return None
 
+    # Oturumun bağlı olduğu Server nesnesini döndürür
     @property
     def server(self):
         return self._server
 
-    #Oturum ID'si Üretme
+    # Katalogdaki mevcut ID'lerle çakışmayan 6 haneli rastgele bir oturum ID'si üretir
     @classmethod
     def session_id_uretme(cls):
         while True:
-            cache_id = random.randint(100000,999999)
-            if not any(cache_id in oturumlar for oturumlar in cls.session_id_katalog.values()):
+            cache_id = random.randint(100000, 999999)
+            if cache_id not in cls.session_id_katalog:
                 return cache_id
 
-    #Oturum ID'sini Kataloğa Kaydetme
+    # Üretilen oturum ID'sini ilgili oyuncunun geçmiş oturum listesine ekler
     @classmethod
-    def session_id_kaydetme(cls,id,session_id):
-        cls.session_id_katalog.setdefault(id, []).append(session_id)
+    def session_id_kaydetme(cls, session_id):
+        cls.session_id_katalog.append(session_id)
 
+    # Alt sınıfların kendi tarifesine göre oturum maliyetini hesaplaması için soyut metot
     @abstractmethod
     def maliyet(self):
         pass
 
+    # Alt sınıfların veri ve CPU kullanımını hesaplaması için soyut metot
     @abstractmethod
     def kaynak_tuketimi(self):
         pass
 
-    #Oyun Oturumunu Durdurma
-    def pause(self): 
-        self._status,gecen_zaman = self._server.pause(self.player_id)
+    # Aktif oturumu duraklatır ve o ana kadar geçen süreyi toplam süreye ekler
+    def pause(self):
+        self._status, gecen_zaman = self._server.pause(self.player_id)
         self._duration_minutes += gecen_zaman
 
-    #Oyun Oturumunu Devam Ettirme
+    # Duraklatılmış oturumu sunucuda tekrar başlatır veya öncelikli kuyruğa alır
     def resume(self):
         self._status = self._server.resume(self.player_id)
 
-    #Oyun Oturumunu Bitirme
+    # Oturumu sonlandırır ve son aktif dönemin süresini toplam süreye ekler
     def finished(self):
-        self._status,gecen_zaman = self._server.finish(self.player_id)
-        if gecen_zaman != None:
+        if self._status == "finished":
+            return
+        self._status, gecen_zaman = self._server.finish(self.player_id)
+        if gecen_zaman is not None:
             self._duration_minutes += gecen_zaman
+        veritabani.save_session(self.to_dict(), self.player_id, self.session_id)
 
-    #Süreyi Saat:Dakika Formatına getirme
+    # Dakika cinsinden verilen süreyi "SS:DD" (örn. "01:05") biçimine çevirir
     @staticmethod
     def sure_formatla(sure):
-        saat = sure//60
-        dakika = sure %60
-        return f"{saat}:{dakika}"
+        toplam_dakika = int(sure)
+        saat = toplam_dakika // 60
+        dakika = toplam_dakika % 60
+        return f"{saat:02d}:{dakika:02d}"
+
+    def to_dict(self):
+        return {
+            "oturum_turu": self.__class__.__name__,
+            "game_id": self._game_id,
+            "sunucu_bolge": self._server.bolge,
+            "baslangic_zamani": self._baslangic_zamani,
+            "sure_dakika": self._duration_minutes,
+            "maliyet_tl": self.maliyet()
+        }
