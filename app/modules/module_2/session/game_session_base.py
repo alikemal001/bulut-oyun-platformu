@@ -1,11 +1,12 @@
 from abc import ABC, abstractmethod
 import random
 from datetime import datetime
-from repository import sessionRepository
-# Hem paket içinden (relative) hem de doğrudan module_2 dizininden çalışabilecek Server import'u
+# Hem paket içinden (relative) hem de doğrudan module_2 dizininden çalışabilecek import'lar
 try:
+    from ..repository import sessionRepository
     from ..Servis import Server
 except ImportError:
+    from repository import sessionRepository
     from Servis import Server
 
 veritabani = sessionRepository.SessionRepository()
@@ -55,7 +56,9 @@ class GameSessionBase(ABC):
         self._status = self._server.oturum_baslat(self.player_id)
         self.session_id_kaydetme(self.session_id)
 
-        self._baslangic_zamani = self._baslangic_zamani = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        self._baslangic_zamani = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+        veritabani.aktif_oturumlar[self.player_id] = self
 
     # Oturumun benzersiz kimliğini döndürür
     @property
@@ -140,6 +143,7 @@ class GameSessionBase(ABC):
         if gecen_zaman is not None:
             self._duration_minutes += gecen_zaman
         veritabani.save_session(self.to_dict(), self.player_id, self.session_id)
+        veritabani.aktif_oturumlar.pop(self.player_id, None)
 
     # Dakika cinsinden verilen süreyi "SS:DD" (örn. "01:05") biçimine çevirir
     @staticmethod
@@ -149,6 +153,7 @@ class GameSessionBase(ABC):
         dakika = toplam_dakika % 60
         return f"{saat:02d}:{dakika:02d}"
 
+    # Oturum bilgilerini JSON kaydına uygun sözlük biçimine dönüştürür
     def to_dict(self):
         return {
             "oturum_turu": self.__class__.__name__,
@@ -158,3 +163,7 @@ class GameSessionBase(ABC):
             "sure_dakika": self._duration_minutes,
             "maliyet_tl": self.maliyet()
         }
+
+    # Oturum özet bilgilerini okunabilir metin formatında döndürür
+    def __str__(self):
+        return f"Oturum ID: {self.session_id}, Oyuncu ID: {self.player_id}, Oyun ID: {self.game_id}, Sunucu Bölge: {self._server.bolge}, Başlangıç Zamanı: {self._baslangic_zamani}, Oturum Türü: {self.__class__.__name__}, Durum: {self._status}"

@@ -1,4 +1,4 @@
-from .game_session_base import GameSessionBase
+from .game_session_base import GameSessionBase, veritabani
 
 # Hem paket içinden (relative) hem de doğrudan module_2 dizininden çalışabilecek Server import'u
 try:
@@ -97,7 +97,7 @@ class HighQualitySession(GameSessionBase):
         self._bitrate_time.setdefault(self._resolution, 0)
         self._bitrate_time[self._resolution] += gecen_zaman
 
-    # Oturumu bitirir ve son aktif parçadaki süreyi mevcut çözünürlüğe işler
+    # Oturumu bitirir, son aktif parçadaki süreyi mevcut çözünürlüğe işler ve veritabanına kaydeder
     def finished(self):
         if self._status == "finished":
             return
@@ -106,6 +106,9 @@ class HighQualitySession(GameSessionBase):
             self._duration_minutes += gecen_zaman
             self._bitrate_time.setdefault(self._resolution, 0)
             self._bitrate_time[self._resolution] += gecen_zaman
+        # Maliyet hesabının güncel kalması için süre/çözünürlük güncellendikten sonra kaydet
+        veritabani.save_session(self.to_dict(), self.player_id, self.session_id)
+        veritabani.aktif_oturumlar.pop(self.player_id, None)
 
     # Her çözünürlükte geçirilen süreye göre ağırlıklı toplam maliyeti hesaplar
     def maliyet(self):
