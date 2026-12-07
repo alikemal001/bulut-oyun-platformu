@@ -9,6 +9,7 @@ from .exceptions import (
 from .implementations import MultiplayerGame, SinglePlayerGame, VirtualRealityGame
 from .repository.repo import Repo
 from .service import GameCatalogService
+from .integration import Module1Gateway
 
 __all__ = [
     "GameBase",
@@ -22,4 +23,5 @@ __all__ = [
     "DuplicateGameError",
     "GameNotPlayableError",
     "InvalidStatusTransitionError",
+    "Module1Gateway",
 ]
