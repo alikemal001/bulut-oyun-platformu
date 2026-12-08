@@ -1,5 +1,5 @@
 from progress import AchievementProgress
-from NYP.repository import AchievementLeaderboard
+from repository import AchievementLeaderboard
 
 # Dış modülden geldiğini varsaydığımız ID'ler
 PLAYER_1 = "usr_101"

@@ -44,6 +44,18 @@ class StoryAchievement(AchievementBase):
     def get_summary(self) -> str:
         return f"Story #{self.achievement_id} | Ch.{self.target_chapter} | {self.status}"
 
+    # Hikaye basarimini sozluk yapisina cevirir
+    def to_dict(self) -> dict:
+        data = super().to_dict()
+        data["target_chapter"] = self._target_chapter
+        return data
+
+    # Sozluk verisinden StoryAchievement nesnesi uretir
+    @classmethod
+    def from_dict(cls, data: dict) -> "StoryAchievement":
+        fields = cls._base_fields_from_dict(data)
+        return cls(**fields, target_chapter=data["target_chapter"])
+
 
 # Tekrarli aksiyon veya beceri sayacina bagli basarim sinifidir
 class SkillAchievement(AchievementBase):
@@ -87,7 +99,19 @@ class SkillAchievement(AchievementBase):
     # Beceri basarimi icin kisa durum ozeti dondurur
     def get_summary(self) -> str:
         return f"Skill #{self.achievement_id} | Target:{self.required_count} | {self.status}"
-    
+
+    # Beceri basarimini sozluk yapisina cevirir
+    def to_dict(self) -> dict:
+        data = super().to_dict()
+        data["required_count"] = self._required_count
+        return data
+
+    # Sozluk verisinden SkillAchievement nesnesi uretir
+    @classmethod
+    def from_dict(cls, data: dict) -> "SkillAchievement":
+        fields = cls._base_fields_from_dict(data)
+        return cls(**fields, required_count=data["required_count"])
+
 # Sosyal etkilesim kosuluyla acilan basarim sinifidir
 class SocialAchievement(AchievementBase):
     # Sosyal basarimi gerekli arkadas veya etkilesim sayisiyla olusturur
@@ -124,6 +148,18 @@ class SocialAchievement(AchievementBase):
     # Sosyal basarimin ozet bilgisini dondurur
     def get_summary(self) -> str:
         return f"[Social] {self.achievement_id} (Arkadas {self.required_friends}) - {self.status}"
+
+    # Sosyal basarimi sozluk yapisina cevirir
+    def to_dict(self) -> dict:
+        data = super().to_dict()
+        data["required_friends"] = self._required_friends
+        return data
+
+    # Sozluk verisinden SocialAchievement nesnesi uretir
+    @classmethod
+    def from_dict(cls, data: dict) -> "SocialAchievement":
+        fields = cls._base_fields_from_dict(data)
+        return cls(**fields, required_friends=data["required_friends"])
 
 
 # Gizli kosul saglandiginda acilan basarim sinifidir
@@ -163,6 +199,20 @@ class SecretAchievement(AchievementBase):
     def get_summary(self) -> str:
         label = "Gizli Basarim" if self.status != "unlocked" else self.achievement_id
         return f"[Secret] {label} - {self.status}"
+
+    # Gizli basarimi sozluk yapisina cevirir
+    def to_dict(self) -> dict:
+        data = super().to_dict()
+        data["secret_code"] = self._secret_code
+        return data
+
+    # Sozluk verisinden SecretAchievement nesnesi uretir
+    @classmethod
+    def from_dict(cls, data: dict) -> "SecretAchievement":
+        fields = cls._base_fields_from_dict(data)
+        return cls(**fields, secret_code=data["secret_code"])
+
+
 # Belirli bir etkinlik doneminde acilan basarim sinifidir
 class EventAchievement(AchievementBase):
     # Etkinlik basarimini etkinlik kodu ve hedef skorla baslatir
@@ -238,6 +288,25 @@ class EventAchievement(AchievementBase):
     def get_summary(self) -> str:
         return f"[Event:{self.event_code}] {self.achievement_id} | Req:{self.required_score} | {self.status}"
 
+    # Etkinlik basarimini sozluk yapisina cevirir
+    def to_dict(self) -> dict:
+        data = super().to_dict()
+        data["event_code"] = self._event_code
+        data["required_score"] = self._required_score
+        data["bonus_multiplier"] = self._bonus_multiplier
+        return data
+
+    # Sozluk verisinden EventAchievement nesnesi uretir
+    @classmethod
+    def from_dict(cls, data: dict) -> "EventAchievement":
+        fields = cls._base_fields_from_dict(data)
+        return cls(
+            **fields,
+            event_code=data["event_code"],
+            required_score=data["required_score"],
+            bonus_multiplier=data.get("bonus_multiplier", 1.0),
+        )
+
 
 # Ust uste tamamlanan gun veya seri kosuluyla acilan basarim sinifidir
 class StreakAchievement(AchievementBase):
@@ -304,6 +373,23 @@ class StreakAchievement(AchievementBase):
     # Seri basariminin ozet bilgisini dondurur
     def get_summary(self) -> str:
         return f"[Streak] {self.achievement_id} | {self.target_streak} days (Best:{self.best_streak}) | {self.status}"
+
+    # Seri basarimini sozluk yapisina cevirir
+    def to_dict(self) -> dict:
+        data = super().to_dict()
+        data["target_streak"] = self._target_streak
+        data["best_streak"] = self._best_streak
+        return data
+
+    # Sozluk verisinden StreakAchievement nesnesi uretir
+    @classmethod
+    def from_dict(cls, data: dict) -> "StreakAchievement":
+        fields = cls._base_fields_from_dict(data)
+        return cls(
+            **fields,
+            target_streak=data["target_streak"],
+            best_streak=data.get("best_streak", 0),
+        )
 
 
 # Belirli ogelerin toplanmasiyla acilan koleksiyon basarim sinifidir
@@ -385,3 +471,20 @@ class CollectionAchievement(AchievementBase):
         done = len(self._collected_items)
         total = len(self._required_items)
         return f"[Collection] {self.achievement_id} | {done}/{total} | {self.status}"
+
+    # Koleksiyon basarimini sozluk yapisina cevirir
+    def to_dict(self) -> dict:
+        data = super().to_dict()
+        data["required_items"] = list(self._required_items)
+        data["collected_items"] = list(self._collected_items)
+        return data
+
+    # Sozluk verisinden CollectionAchievement nesnesi uretir
+    @classmethod
+    def from_dict(cls, data: dict) -> "CollectionAchievement":
+        fields = cls._base_fields_from_dict(data)
+        return cls(
+            **fields,
+            required_items=data["required_items"],
+            collected_items=data.get("collected_items"),
+        )

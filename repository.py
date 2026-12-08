@@ -1,3 +1,100 @@
+# Kimlik degerini metne cevirip bos olmadigini dogrular.
+def _normalize_id(value: str | int, field_name: str) -> str:
+    if value is None or isinstance(value, bool) or not isinstance(value, (str, int)):
+        raise ValueError(f"{field_name} gecersiz.")
+    cleaned = str(value).strip()
+    if not cleaned:
+        raise ValueError(f"{field_name} bos olamaz.")
+    return cleaned
+
+
+# Basarim kayitlarini bellekte saklayan ve sorgulayan depo sinifidir.
+class AchievementRepository:
+    # Depoyu istege bagli baslangic kayitlariyla olusturur.
+    def __init__(self, records: list | None = None) -> None:
+        self._records: list = []
+        if records is not None:
+            for item in records:
+                self.add(item)
+
+    # Yeni bir basarim kaydini ayni anahtarla cakismayacak sekilde ekler.
+    def add(self, item) -> None:
+        key = self._record_key(item)
+        if any(self._record_key(existing) == key for existing in self._records):
+            raise ValueError(
+                f"Kayit zaten mevcut: {key[0]} ({key[1]} / {key[2]})"
+            )
+        self._records.append(item)
+
+    # Basarim kimligine (ve istege bagli oyuncu/oyun kimligine) gore kayit dondurur.
+    def get_by_id(
+        self,
+        achievement_id: str,
+        player_id: str | int | None = None,
+        game_id: str | int | None = None,
+    ):
+        clean_ach_id = self._normalize_id(achievement_id, "achievement_id")
+        clean_player_id = self._normalize_id(player_id, "player_id") if player_id is not None else None
+        clean_game_id = self._normalize_id(game_id, "game_id") if game_id is not None else None
+
+        for item in self._records:
+            ach_id, pid, gid = self._record_key(item)
+            if ach_id != clean_ach_id:
+                continue
+            if clean_player_id is not None and pid != clean_player_id:
+                continue
+            if clean_game_id is not None and gid != clean_game_id:
+                continue
+            return item
+        return None
+
+    # Tum basarim kayitlarinin kopyasini dondurur.
+    def get_all(self) -> list:
+        return list(self._records)
+
+    # Belirli bir oyuncuya ait tum basarim kayitlarini dondurur.
+    def get_by_player(self, player_id: str | int) -> list:
+        clean_player_id = self._normalize_id(player_id, "player_id")
+        return [
+            item
+            for item in self._records
+            if self._normalize_id(item.player_id, "player_id") == clean_player_id
+        ]
+
+    # Belirli bir oyuna ait tum basarim kayitlarini dondurur.
+    def get_by_game(self, game_id: str | int) -> list:
+        clean_game_id = self._normalize_id(game_id, "game_id")
+        return [
+            item
+            for item in self._records
+            if self._normalize_id(item.game_id, "game_id") == clean_game_id
+        ]
+
+    # Belirtilen kaydi depodan siler; bulunursa True dondurur.
+    def remove(
+        self,
+        achievement_id: str,
+        player_id: str | int | None = None,
+        game_id: str | int | None = None,
+    ) -> bool:
+        target = self.get_by_id(achievement_id, player_id=player_id, game_id=game_id)
+        if target is None:
+            return False
+        self._records.remove(target)
+        return True
+
+    # Kaydin benzersiz (achievement_id, player_id, game_id) anahtarini uretir.
+    @staticmethod
+    def _record_key(item) -> tuple[str, str, str]:
+        return (
+            _normalize_id(item.achievement_id, "achievement_id"),
+            _normalize_id(item.player_id, "player_id"),
+            _normalize_id(item.game_id, "game_id"),
+        )
+
+    _normalize_id = staticmethod(_normalize_id)
+
+
 # Basarim kayitlarina gore oyuncu ozetleri ve siralama uretir.
 class AchievementLeaderboard:
     # Basarim kayit listesini saklayarak liderlik tablosu olusturur.
@@ -12,11 +109,14 @@ class AchievementLeaderboard:
         filtered = [
             item
             for item in self.records
-            if item.player_id == clean_player_id
-            and (clean_game_id is None or item.game_id == clean_game_id)
+            if self._normalize_id(item.player_id, "player_id") == clean_player_id
+            and (
+                clean_game_id is None
+                or self._normalize_id(item.game_id, "game_id") == clean_game_id
+            )
         ]
 
-        unlocked_items = [item for item in filtered if getattr(item, "status", None) == "unlocked"]
+        unlocked_items = [item for item in filtered if self._is_unlocked(item)]
         total_points = sum(item.points for item in unlocked_items)
         total_count = len(filtered)
         unlocked_count = len(unlocked_items)
@@ -35,9 +135,10 @@ class AchievementLeaderboard:
     def rankings(self, game_id: str | int | None = None) -> list[dict]:
         clean_game_id = self._normalize_id(game_id, "game_id") if game_id is not None else None
         players = sorted({
-            item.player_id
+            self._normalize_id(item.player_id, "player_id")
             for item in self.records
-            if clean_game_id is None or item.game_id == clean_game_id
+            if clean_game_id is None
+            or self._normalize_id(item.game_id, "game_id") == clean_game_id
         })
 
         board = [self.player_summary(pid, game_id=clean_game_id) for pid in players]
@@ -56,8 +157,12 @@ class AchievementLeaderboard:
     # Belirli bir oyun icin toplam basarim ve puan istatistigi dondurur.
     def game_stats(self, game_id: str | int) -> dict:
         clean_game_id = self._normalize_id(game_id, "game_id")
-        game_items = [item for item in self.records if item.game_id == clean_game_id]
-        unlocked_items = [item for item in game_items if getattr(item, "status", None) == "unlocked"]
+        game_items = [
+            item
+            for item in self.records
+            if self._normalize_id(item.game_id, "game_id") == clean_game_id
+        ]
+        unlocked_items = [item for item in game_items if self._is_unlocked(item)]
         total_points = sum(item.points for item in unlocked_items)
 
         return {
@@ -82,12 +187,13 @@ class AchievementLeaderboard:
     def from_repository(cls, repository) -> "AchievementLeaderboard":
         return cls(repository.get_all())
 
-    # Kimlik degerini metne cevirip bos olmadigini dogrular.
+    _normalize_id = staticmethod(_normalize_id)
+
+    # Hem AchievementBase (status) hem AchievementProgress (unlocked) icin kilit durumunu kontrol eder.
     @staticmethod
-    def _normalize_id(value: str | int, field_name: str) -> str:
-        if value is None or isinstance(value, bool) or not isinstance(value, (str, int)):
-            raise ValueError(f"{field_name} gecersiz.")
-        cleaned = str(value).strip()
-        if not cleaned:
-            raise ValueError(f"{field_name} bos olamaz.")
-        return cleaned
+    def _is_unlocked(item) -> bool:
+        if hasattr(item, "is_unlocked") and callable(item.is_unlocked):
+            return bool(item.is_unlocked())
+        if hasattr(item, "status"):
+            return getattr(item, "status", None) == "unlocked"
+        return bool(getattr(item, "unlocked", False))

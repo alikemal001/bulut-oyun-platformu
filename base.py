@@ -93,11 +93,15 @@ class AchievementBase(ABC):
             "status": self._status,
         }
 
-    # Iki basarimi achievement_id uzerinden esitlik acisindan karsilastirir
+    # Iki basarimi (achievement_id, player_id, game_id) uzerinden esitlik acisindan karsilastirir
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, AchievementBase):
             return False
-        return self._achievement_id == other._achievement_id
+        return (
+            self._achievement_id == other._achievement_id
+            and self._player_id == other._player_id
+            and self._game_id == other._game_id
+        )
 
     # Kimlik degerini metne cevirip bos olmadigini dogrular
     @staticmethod
@@ -112,18 +116,32 @@ class AchievementBase(ABC):
     # Iki puan degerini negatif olmayacak sekilde toplar
     @staticmethod
     def combine_points(first_points: int, second_points: int) -> int:
+        if (
+            isinstance(first_points, bool)
+            or not isinstance(first_points, int)
+            or isinstance(second_points, bool)
+            or not isinstance(second_points, int)
+        ):
+            raise ValueError("Puan degerleri tam sayi olmalidir.")
         return max(0, first_points) + max(0, second_points)
+
+    # Sozlukten temel basarim alanlarini dogrulayarak ayiklar
+    @staticmethod
+    def _base_fields_from_dict(data: dict) -> dict:
+        if not isinstance(data, dict):
+            raise ValueError("data bir sozluk olmalidir.")
+        return {
+            "achievement_id": data["achievement_id"],
+            "player_id": data["player_id"],
+            "game_id": data["game_id"],
+            "points": data["points"],
+            "status": data.get("status", "locked"),
+        }
 
     # Sozluk verisinden temel dogrulamalarla nesne uretir
     @classmethod
     def from_dict(cls, data: dict):
-        return cls(
-            achievement_id=data["achievement_id"],
-            player_id=data["player_id"],
-            game_id=data["game_id"],
-            points=data["points"],
-            status=data.get("status", "locked"),
-        )
+        return cls(**cls._base_fields_from_dict(data))
 
     # Kullanilabilir durum listesini dondurur
     @classmethod
@@ -132,7 +150,7 @@ class AchievementBase(ABC):
 
     # Basarimin acilma kosulunu degerlendirir
     @abstractmethod
-    def evaluate_unlock_condition(self, progress_value: int) -> bool:
+    def evaluate_unlock_condition(self, progress_value: int | str | list[str]) -> bool:
         raise NotImplementedError
 
     # Basarimin ozet bilgisini dondurur
