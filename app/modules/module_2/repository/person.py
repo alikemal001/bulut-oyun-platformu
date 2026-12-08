@@ -1,7 +1,7 @@
-import dataclasses
+from dataclasses import dataclass
 
 # Sistemdeki bir kullanıcıyı temsil eden veri sınıfı
-@dataclasses.dataclass
+@dataclass
 class Person:
     id: int
     nick_name: str

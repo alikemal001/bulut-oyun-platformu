@@ -1,17 +1,20 @@
-from .game_session_base import GameSessionBase, veritabani
+from . import game_session_base
+from .game_session_base import GameSessionBase
 
-# Hem paket içinden (relative) hem de doğrudan module_2 dizininden çalışabilecek Server import'u
+# Hem paket içinden (relative) hem de doğrudan module_2 dizininden çalışabilecek import'lar
 try:
     from ..Servis import Server
+    from ..error import GecersizParametreHatasi, OturumDurumHatasi, SunucuHatasi
 except ImportError:
     from Servis import Server
+    from error import GecersizParametreHatasi, OturumDurumHatasi, SunucuHatasi
 
 
 # Sabit 1080p HD çözünürlükle çalışan standart oyun oturumu sınıfı
 class StandardSession(GameSessionBase):
     # Standart oturumu başlatır ve sabit çözünürlüğü ayarlar
-    def __init__(self, player_id, game_id, server=None):
-        super().__init__(player_id, game_id, server)
+    def __init__(self, player_id, game_id, billing_service, server=None):
+        super().__init__(player_id, game_id, billing_service, server)
         self._resolution = "1080p HD"
 
     # Oturum çözünürlüğünü döndürür
@@ -35,12 +38,12 @@ class StandardSession(GameSessionBase):
 # Bitrate değerine göre çözünürlüğü (1080p/2K/4K) dinamik değişen yüksek kaliteli oturum sınıfı
 class HighQualitySession(GameSessionBase):
     # Bitrate doğrulamasını yapıp yüksek kaliteli oturumu başlatır
-    def __init__(self, player_id, game_id, bitrate, server=None):
+    def __init__(self, player_id, game_id, bitrate, billing_service, server=None):
         # Önce bitrate kontrolü: geçersizse sunucuda hayalet oturum açılmadan patlasın
         if isinstance(bitrate, bool) or not isinstance(bitrate, (int, float)) or not (15 <= bitrate <= 75):
-            raise ValueError("Bitrate 15-75 arasında sayısal bir değer olmalıdır")
+            raise GecersizParametreHatasi("Bitrate 15-75 arasında sayısal bir değer olmalıdır", detay=bitrate)
 
-        super().__init__(player_id, game_id, server)
+        super().__init__(player_id, game_id, billing_service, server)
         # Her çözünürlük seviyesinde geçirilen dakika bilgisini tutan sözlük
         self._bitrate_time = {}
         self._resolution = None
@@ -61,9 +64,9 @@ class HighQualitySession(GameSessionBase):
     @bitrate.setter
     def bitrate(self, yeni):
         if isinstance(yeni, bool) or not isinstance(yeni, (int, float)) or not (15 <= yeni <= 75):
-            raise ValueError("Bitrate 15-75 arasında sayısal bir değer olmalıdır")
+            raise GecersizParametreHatasi("Bitrate 15-75 arasında sayısal bir değer olmalıdır", detay=yeni)
         if self._status == "finished":
-            raise ValueError("Bitmiş oturumun bitrate değeri değiştirilemez")
+            raise OturumDurumHatasi("Bitmiş oturumun bitrate değeri değiştirilemez")
 
         # İlk kurulum dışında bitrate değiştiğinde mevcut çözünürlükte geçen süreyi kaydet
         if self._resolution is not None:
@@ -97,7 +100,7 @@ class HighQualitySession(GameSessionBase):
         self._bitrate_time.setdefault(self._resolution, 0)
         self._bitrate_time[self._resolution] += gecen_zaman
 
-    # Oturumu bitirir, son aktif parçadaki süreyi mevcut çözünürlüğe işler ve veritabanına kaydeder
+    # Oturumu bitirir, son aktif parçadaki süreyi işler, ücreti cüzdandan keser ve veritabanına kaydeder
     def finished(self):
         if self._status == "finished":
             return
@@ -106,9 +109,16 @@ class HighQualitySession(GameSessionBase):
             self._duration_minutes += gecen_zaman
             self._bitrate_time.setdefault(self._resolution, 0)
             self._bitrate_time[self._resolution] += gecen_zaman
-        # Maliyet hesabının güncel kalması için süre/çözünürlük güncellendikten sonra kaydet
-        veritabani.save_session(self.to_dict(), self.player_id, self.session_id)
-        veritabani.aktif_oturumlar.pop(self.player_id, None)
+        # Maliyet hesabının güncel kalması için süre/çözünürlük güncellendikten sonra tahsil et ve kaydet
+        self._billing_service.oturum_tahsil_et(
+            self.player_id,
+            self.session_id,
+            self._duration_minutes,
+            self.__class__.__name__,
+            self.maliyet(),
+        )
+        game_session_base.veritabani.save_session(self.to_dict(), self.player_id, self.session_id)
+        game_session_base.veritabani.aktif_oturumlar.pop(self.player_id, None)
 
     # Her çözünürlükte geçirilen süreye göre ağırlıklı toplam maliyeti hesaplar
     def maliyet(self):
@@ -132,17 +142,17 @@ class HighQualitySession(GameSessionBase):
 # Hedef gecikme (ms) garantisi ile düşük gecikmeli sunucu seçen performans oturumu sınıfı
 class LowLatencySession(GameSessionBase):
     # Hedef gecikmeyi doğrular, %80 altı dolulukta uygun sunucu bulup oturumu başlatır
-    def __init__(self, player_id, game_id, target_latency=50):
+    def __init__(self, player_id, game_id, billing_service, target_latency=50):
         if isinstance(target_latency, bool) or not isinstance(target_latency, (int, float)) or not (5 <= target_latency <= 100):
-            raise ValueError("Hedef gecikme 5-100 arasında sayısal bir değer olmalıdır")
+            raise GecersizParametreHatasi("Hedef gecikme 5-100 arasında sayısal bir değer olmalıdır", detay=target_latency)
 
         secilen_sunucu = Server.sunucu_bul(gecikme_beklentisi=True)
         # +3 ms ek işleme/kodlama gecikmesi hesaba katılır
         if secilen_sunucu.anlik_ping + 3 > target_latency:
-            raise ValueError("Hedeflenen düşük gecikmeyi sağlayacak sunucu bulunamadı.")
+            raise SunucuHatasi("Hedeflenen düşük gecikmeyi sağlayacak sunucu bulunamadı.", detay=target_latency)
 
         self._target_latency = target_latency
-        super().__init__(player_id, game_id, server=secilen_sunucu)
+        super().__init__(player_id, game_id, billing_service, server=secilen_sunucu)
         self._resolution = "1080p Performance"
 
     # Performans modu çözünürlüğünü döndürür

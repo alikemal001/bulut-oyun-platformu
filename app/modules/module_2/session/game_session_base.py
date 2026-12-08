@@ -4,10 +4,12 @@ from datetime import datetime
 # Hem paket içinden (relative) hem de doğrudan module_2 dizininden çalışabilecek import'lar
 try:
     from ..repository import sessionRepository
-    from ..Servis import Server
+    from ..Servis import BillingService, Server
+    from ..error import GecersizParametreHatasi
 except ImportError:
     from repository import sessionRepository
-    from Servis import Server
+    from Servis import BillingService, Server
+    from error import GecersizParametreHatasi
 
 veritabani = sessionRepository.SessionRepository()
 
@@ -16,29 +18,36 @@ class GameSessionBase(ABC):
     #geçmişte üretilen idlerin listesi
     session_id_katalog = veritabani.session_id_katalog()
 
-    # Oyuncu/oyun ID'lerini doğrular, uygun sunucuyu seçer ve sunucuda oturumu başlatır
-    def __init__(self, player_id, game_id, server=None):
+    # Oyuncu/oyun ID'lerini ve cüzdan bakiyesini doğrular, uygun sunucuyu seçer ve sunucuda oturumu başlatır
+    def __init__(self, player_id, game_id, billing_service, server=None):
         # player_id'nin bool olmadığını ve 6 haneli tam sayı olduğunu doğrula
         if isinstance(player_id, bool):
-            raise ValueError("Geçersiz kullanıcı id")
+            raise GecersizParametreHatasi("Geçersiz kullanıcı id", detay=player_id)
         try:
             player_id_int = int(player_id)
         except (TypeError, ValueError):
-            raise ValueError("Geçersiz kullanıcı id")
+            raise GecersizParametreHatasi("Geçersiz kullanıcı id", detay=player_id)
         if player_id_int > 999999 or player_id_int < 100000:
-            raise ValueError("Geçersiz kullanıcı id")
+            raise GecersizParametreHatasi("Geçersiz kullanıcı id", detay=player_id)
         self._player_id = player_id_int
 
         # game_id'nin bool olmadığını ve 6 haneli tam sayı olduğunu doğrula
         if isinstance(game_id, bool):
-            raise ValueError("Geçersiz oyun id")
+            raise GecersizParametreHatasi("Geçersiz oyun id", detay=game_id)
         try:
             game_id_int = int(game_id)
         except (TypeError, ValueError):
-            raise ValueError("Geçersiz oyun id")
+            raise GecersizParametreHatasi("Geçersiz oyun id", detay=game_id)
         if game_id_int > 999999 or game_id_int < 100000:
-            raise ValueError("Geçersiz oyun id")
+            raise GecersizParametreHatasi("Geçersiz oyun id", detay=game_id)
         self._game_id = game_id_int
+
+        # Dışarıdan verilen ödeme/cüzdan servisini doğrula ve oturum öncesi bakiye kontrolü yap
+        if not isinstance(billing_service, BillingService):
+            raise GecersizParametreHatasi("Geçerli bir BillingService nesnesi verilmelidir")
+        self._billing_service = billing_service
+        # Yetersiz bakiyede sunucuda oturum açılmadan BakiyeHatasi fırlatılır
+        self._billing_service.on_bakiye_kontrolu(self._player_id)
 
         self._duration_minutes = 0
         self._session_id = self.session_id_uretme()
@@ -135,13 +144,21 @@ class GameSessionBase(ABC):
     def resume(self):
         self._status = self._server.resume(self.player_id)
 
-    # Oturumu sonlandırır ve son aktif dönemin süresini toplam süreye ekler
+    # Oturumu sonlandırır, toplam süreyi günceller, ücreti cüzdandan keser ve veritabanına kaydeder
     def finished(self):
         if self._status == "finished":
             return
         self._status, gecen_zaman = self._server.finish(self.player_id)
         if gecen_zaman is not None:
             self._duration_minutes += gecen_zaman
+        # Oturum maliyetini oyuncunun cüzdanından otomatik olarak tahsil et
+        self._billing_service.oturum_tahsil_et(
+            self.player_id,
+            self.session_id,
+            self._duration_minutes,
+            self.__class__.__name__,
+            self.maliyet(),
+        )
         veritabani.save_session(self.to_dict(), self.player_id, self.session_id)
         veritabani.aktif_oturumlar.pop(self.player_id, None)
 

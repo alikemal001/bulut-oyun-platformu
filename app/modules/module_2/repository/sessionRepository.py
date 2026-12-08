@@ -1,6 +1,12 @@
 import json
 import os
 
+# Hem paket içinden (relative) hem de doğrudan module_2 dizininden çalışabilecek hata import'u
+try:
+    from ..error import KayitBulunamadiHatasi
+except ImportError:
+    from error import KayitBulunamadiHatasi
+
 # sessionVeriTabani.json dosyasının çalışma dizininden bağımsız olarak bu dosyanın yanındaki tam yolu
 dosya_yolu = os.path.join(os.path.dirname(__file__), "sessionVeriTabani.json")
 
@@ -35,6 +41,23 @@ class SessionRepository:
         with open(self._json_dosya, "w", encoding="utf-8") as f:
             json.dump(self._session_data, f, indent=4, ensure_ascii=False)
 
+    # Belirli bir oyuncunun belirtilen geçmiş oturum kaydını siler ve JSON dosyasını günceller
+    def delete_session(self, player_id, session_id):
+        p_key = str(player_id)
+        s_key = str(session_id)
+        if p_key not in self._session_data or s_key not in self._session_data[p_key]:
+            raise KayitBulunamadiHatasi(f"{player_id} için {session_id} ID'li oturum bulunamadı.", detay=session_id)
+        silinen = self._session_data[p_key].pop(s_key)
+        if not self._session_data[p_key]:
+            self._session_data.pop(p_key)
+        with open(self._json_dosya, "w", encoding="utf-8") as f:
+            json.dump(self._session_data, f, indent=4, ensure_ascii=False)
+        return silinen
+
+    # Şu anda bellekte açık olan eş zamanlı oturum sayısını döndürür
+    def es_zamanli_oturum_sayisi(self):
+        return len(self.aktif_oturumlar)
+
     # Geçmişte oluşturulmuş tüm oturum ID'lerini tam sayı listesi olarak döndürür
     def session_id_katalog(self):
         just_session_ids = []
@@ -60,7 +83,7 @@ class SessionRepository:
     def oyuncu_gecmisi(self, player_id):
         p_key = str(player_id)
         if p_key not in self._session_data:
-            raise ValueError(f"{player_id} için geçmiş oturum bulunamadı.")
+            raise KayitBulunamadiHatasi(f"{player_id} için geçmiş oturum bulunamadı.", detay=player_id)
         return self._session_data[p_key]
 
     # Belirli bir oyuncuya ait tekil bir oturum kaydını session_id ile bulur
@@ -68,9 +91,9 @@ class SessionRepository:
         p_key = str(player_id)
         s_key = str(session_id)
         if p_key not in self._session_data:
-            raise ValueError(f"{player_id} için geçmiş oturum bulunamadı.")
+            raise KayitBulunamadiHatasi(f"{player_id} için geçmiş oturum bulunamadı.", detay=player_id)
         if s_key not in self._session_data[p_key]:
-            raise ValueError(f"{player_id} için {session_id} ID'li oturum bulunamadı.")
+            raise KayitBulunamadiHatasi(f"{player_id} için {session_id} ID'li oturum bulunamadı.", detay=session_id)
         return self._session_data[p_key][s_key]
 
     # Geçmiş oturumları oturum türü, oyun ID'si ve sunucu bölgesine göre filtreleyip döndürür

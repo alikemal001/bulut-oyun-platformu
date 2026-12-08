@@ -1,0 +1,26 @@
+# Python bytecode ve önbellek dosyaları
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Sanal ortamlar (virtual environments)
+.venv/
+venv/
+env/
+ENV/
+
+# Test ve kapsama (coverage) çıktıları
+.pytest_cache/
+.coverage
+htmlcov/
+
+# IDE ve editör dosyaları
+.vscode/
+.idea/
+
+# İşletim sistemi geçici dosyaları
+.DS_Store
+Thumbs.db
+
+# Proje yönerge PDF dosyası
+Bulut Oyun Platformu Yönetim Sistemi.pdf

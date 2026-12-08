@@ -1,5 +1,11 @@
 from datetime import datetime, timedelta
 
+# Hem paket içinden (relative) hem de doğrudan module_2 dizininden çalışabilecek hata import'u
+try:
+    from ..error import GecersizParametreHatasi, SunucuHatasi, OturumDurumHatasi, KayitBulunamadiHatasi
+except ImportError:
+    from error import GecersizParametreHatasi, SunucuHatasi, OturumDurumHatasi, KayitBulunamadiHatasi
+
 
 # Bulut oyun sunucularını, kuyrukları ve aktif oyuncu oturumlarını yöneten sınıf
 class Server:
@@ -30,13 +36,13 @@ class Server:
     @bolge.setter
     def bolge(self, yeni):
         if not isinstance(yeni, str):
-            raise ValueError("Bölge string olmalıdır")
+            raise GecersizParametreHatasi("Bölge string olmalıdır", detay=yeni)
         yeni = yeni.strip().upper()
         if not yeni:
-            raise ValueError("Bölge adı boş olamaz")
+            raise GecersizParametreHatasi("Bölge adı boş olamaz")
         # Kendisi hariç başka bir sunucuda aynı bölge adı kullanılıyorsa hata fırlat
         if any(s is not self and s.bolge == yeni for s in Server.aktif_sunucular):
-            raise ValueError("Bu bölgede zaten bir sunucu mevcut")
+            raise SunucuHatasi("Bu bölgede zaten bir sunucu mevcut", detay=yeni)
         self.__bolge = yeni
 
     # Sunucunun eş zamanlı maksimum oyuncu kapasitesini döndürür
@@ -48,9 +54,9 @@ class Server:
     @kapasite.setter
     def kapasite(self, yeni):
         if isinstance(yeni, bool) or not isinstance(yeni, int):
-            raise ValueError("Kapasite integer olmalıdır")
+            raise GecersizParametreHatasi("Kapasite integer olmalıdır", detay=yeni)
         if yeni <= 0:
-            raise ValueError("Kapasite pozitif bir tam sayı olmalıdır")
+            raise GecersizParametreHatasi("Kapasite pozitif bir tam sayı olmalıdır", detay=yeni)
         self.__kapasite = yeni
 
     # Sunucunun yüksüz temel ping değerini döndürür
@@ -62,9 +68,9 @@ class Server:
     @baz_ping.setter
     def baz_ping(self, yeni):
         if isinstance(yeni, bool) or not isinstance(yeni, int):
-            raise ValueError("Baz ping integer olmalıdır")
+            raise GecersizParametreHatasi("Baz ping integer olmalıdır", detay=yeni)
         if yeni <= 0:
-            raise ValueError("Baz ping pozitif bir tam sayı olmalıdır")
+            raise GecersizParametreHatasi("Baz ping pozitif bir tam sayı olmalıdır", detay=yeni)
         self.__baz_ping = yeni
 
     # Sunucudaki aktif oyuncuların toplam kapasiteye oranını (0.0 - 1.0) hesaplar
@@ -82,18 +88,18 @@ class Server:
     @classmethod
     def sunucu_ekle(cls, sunucu):
         if not isinstance(sunucu, Server):
-            raise ValueError("Sunucu nesnesi olmalıdır")
+            raise GecersizParametreHatasi("Sunucu nesnesi olmalıdır")
         if sunucu in cls.aktif_sunucular:
-            raise ValueError("Bu sunucu zaten aktif sunucular listesinde mevcut")
+            raise SunucuHatasi("Bu sunucu zaten aktif sunucular listesinde mevcut", detay=sunucu.bolge)
         cls.aktif_sunucular.append(sunucu)
 
     # Verilen Server nesnesini aktif sunucular listesinden çıkarır
     @classmethod
     def sunucu_sil(cls, sunucu):
         if not isinstance(sunucu, Server):
-            raise ValueError("Sunucu nesnesi olmalıdır")
+            raise GecersizParametreHatasi("Sunucu nesnesi olmalıdır")
         if sunucu not in cls.aktif_sunucular:
-            raise ValueError("Bu sunucu aktif sunucular listesinde mevcut değil")
+            raise KayitBulunamadiHatasi("Bu sunucu aktif sunucular listesinde mevcut değil")
         cls.aktif_sunucular.remove(sunucu)
 
     # Sistemdeki tüm aktif sunucuların listesini döndürür
@@ -101,11 +107,32 @@ class Server:
     def sunucu_listele(cls):
         return cls.aktif_sunucular
 
+    # Tüm sunuculardaki veya belirtilen bölgedeki eş zamanlı aktif oturum sayısını hesaplar
+    @classmethod
+    def es_zamanli_oturum_sayisi(cls, bolge=None):
+        if bolge is not None:
+            sunucu = cls.sunucu_sec(bolge)
+            return len(sunucu.aktif_oyuncular)
+        return sum(len(sunucu.aktif_oyuncular) for sunucu in cls.aktif_sunucular)
+
+    # Verilen ping değerine (ms) göre bağlantı kalite sınıfını döndürür
+    @staticmethod
+    def ping_kalite_sinifi(ping):
+        if isinstance(ping, bool) or not isinstance(ping, (int, float)) or ping < 0:
+            raise GecersizParametreHatasi("Ping 0 veya pozitif sayısal bir değer olmalıdır.", detay=ping)
+        if ping <= 20:
+            return "Mükemmel"
+        if ping <= 50:
+            return "İyi"
+        if ping <= 100:
+            return "Orta"
+        return "Yüksek Gecikme"
+
     # En düşük ping değerine sahip uygun sunucuyu bulur (gecikme beklentisi varsa %80 doluluk altını filtreler)
     @classmethod
     def sunucu_bul(cls, gecikme_beklentisi=False):
         if not cls.aktif_sunucular:
-            raise ValueError("Sistemde aktif sunucu bulunamadı.")
+            raise SunucuHatasi("Sistemde aktif sunucu bulunamadı.")
         if not gecikme_beklentisi:
             secilen_sunucu = cls.aktif_sunucular[0]
             en_dusuk_ping = cls.aktif_sunucular[0].anlik_ping
@@ -127,19 +154,19 @@ class Server:
                     en_dusuk_ping = sunucu.anlik_ping
                     secilen_sunucu = sunucu
         if secilen_sunucu is None:
-            raise ValueError("Tüm sunucular %80 doluluk oranının üzerinde. Lütfen daha sonra tekrar deneyin.")
+            raise SunucuHatasi("Tüm sunucular %80 doluluk oranının üzerinde. Lütfen daha sonra tekrar deneyin.")
         return secilen_sunucu
 
     # Verilen bölge koduna göre aktif sunucuyu seçer
     @classmethod
     def sunucu_sec(cls, bolge):
         if not isinstance(bolge, str):
-            raise ValueError("Bölge adı string olmalıdır.")
+            raise GecersizParametreHatasi("Bölge adı string olmalıdır.", detay=bolge)
         bolge = bolge.strip().upper()
         for sunucu in cls.aktif_sunucular:
             if sunucu.bolge == bolge:
                 return sunucu
-        raise ValueError("Bu bölgede aktif bir sunucu bulunamadı.")
+        raise SunucuHatasi("Bu bölgede aktif bir sunucu bulunamadı.", detay=bolge)
 
     # Oyuncu için oturum başlatır; kapasite varsa oyuna alır, yoksa normal kuyruğa ekler
     def oturum_baslat(self, player_id):
@@ -147,7 +174,7 @@ class Server:
         for sunucu in Server.aktif_sunucular:
             if (player_id in sunucu.aktif_oyuncular or player_id in sunucu.normal_kuyruk or
                 player_id in sunucu.oncelikli_kuyruk or player_id in sunucu.duraklatilanlar):
-                raise ValueError("Zaten mevcut bir oturumunuz var.")
+                raise OturumDurumHatasi("Zaten mevcut bir oturumunuz var.", detay=player_id)
 
         if len(self.aktif_oyuncular) < self.kapasite:
             self.aktif_oyuncular.append(player_id)
@@ -165,7 +192,7 @@ class Server:
             return "queued", self.normal_kuyruk.index(player_id) + 1
         if player_id in self.duraklatilanlar:
             return "paused", 0
-        raise ValueError("Oturum bulunamadı.")
+        raise KayitBulunamadiHatasi("Oturum bulunamadı.", detay=player_id)
 
     # Sunucuda yer açıldığında öncelikli ve normal kuyruklardan sırayla oyuncu alıp oyuna dahil eder
     def koltuk_doldur(self):
@@ -184,7 +211,7 @@ class Server:
     # Aktif oturumu duraklatır, geçen süreyi dakika olarak hesaplar ve boşalan koltuğu kuyruktan doldurur
     def pause(self, player_id):
         if player_id not in self.aktif_oyuncular:
-            raise ValueError("Sadece aktif oynayan oturum duraklatılabilir.")
+            raise OturumDurumHatasi("Sadece aktif oynayan oturum duraklatılabilir.", detay=player_id)
         self.aktif_oyuncular.remove(player_id)
         self.duraklatilanlar.append(player_id)
         gecen_sure_dakika = int((datetime.now() - self.start_time[player_id]).total_seconds() // 60)
@@ -195,7 +222,7 @@ class Server:
     # Duraklatılmış oturumu devam ettirir; yer varsa oyuna alır, yoksa öncelikli kuyruğa ekler
     def resume(self, player_id):
         if player_id not in self.duraklatilanlar:
-            raise ValueError("Duraklatılmış oturum bulunamadı.")
+            raise OturumDurumHatasi("Duraklatılmış oturum bulunamadı.", detay=player_id)
         self.duraklatilanlar.remove(player_id)
 
         if len(self.aktif_oyuncular) < self.kapasite:
@@ -216,7 +243,7 @@ class Server:
         elif player_id in self.duraklatilanlar:
             self.duraklatilanlar.remove(player_id)
         else:
-            raise ValueError("Oturum bulunamadı.")
+            raise KayitBulunamadiHatasi("Oturum bulunamadı.", detay=player_id)
 
         baslangic = self.start_time.pop(player_id, None)
         if baslangic is not None:

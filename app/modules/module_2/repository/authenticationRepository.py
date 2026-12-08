@@ -4,18 +4,18 @@ import os
 import hashlib
 from .person import Person
 
+# Hem paket içinden (relative) hem de doğrudan module_2 dizininden çalışabilecek hata import'u
+try:
+    from ..error import CloudGamingError, GecersizParametreHatasi, KayitBulunamadiHatasi
+except ImportError:
+    from error import CloudGamingError, GecersizParametreHatasi, KayitBulunamadiHatasi
+
 # veriTabani.json dosyasının çalışma dizininden bağımsız olarak bu dosyanın yanındaki tam yolu
 DB_PATH = os.path.join(os.path.dirname(__file__), "veriTabani.json")
 
 
 # Kullanıcı kayıt, giriş ve veritabanı yönetim işlemlerini yürüten sınıf
 class Authentication_System:
-    error_codes = { 0: "Aynı İsimli Kullanıcı Mevcut",
-                    1: "Farklı Şifre",
-                    2: "Kullanıcı Bulunamadı",
-                    3: "ID mevcut Değil",
-                    4: "Başarısız Giriş"}
-
     # Veritabanı dosyasını okuyarak kayıtlı kullanıcıları belleğe yükler
     def __init__(self, db_path: str = DB_PATH):
         self.__persons: dict[int, Person] = {}
@@ -43,17 +43,25 @@ class Authentication_System:
 
     # Yeni kullanıcıyı doğrular, şifresini tuzlayıp hashler ve veritabanına kaydeder
     def register_player(self, nick_name: str, password: str, password_again: str) -> Person:
+        # Kullanıcı adı ve şifrenin boş veya sadece boşluktan oluşmadığını kontrol et
+        if not isinstance(nick_name, str) or not nick_name.strip():
+            raise GecersizParametreHatasi("Kullanıcı adı boş olamaz")
+        if not isinstance(password, str) or not password.strip():
+            raise GecersizParametreHatasi("Şifre boş olamaz")
+
+        nick_name = nick_name.strip()
+
         # Aynı kullanıcı adıyla kayıtlı biri olup olmadığını kontrol et
         try:
             self.search_name(nick_name)
-        except ValueError:
+        except KayitBulunamadiHatasi:
             pass
         else:
-            raise ValueError(Authentication_System.error_codes[0])
+            raise GecersizParametreHatasi("Aynı İsimli Kullanıcı Mevcut", detay=nick_name)
 
         #Şifre eşleşme kontrolü
         if password != password_again:
-            raise ValueError(Authentication_System.error_codes[1])
+            raise GecersizParametreHatasi("Farklı Şifre")
 
         #Benzersiz ID ve şifre hashleme
         yeni_id = self.create_player_id()
@@ -84,7 +92,7 @@ class Authentication_System:
         for p in self.__persons.values():
             if nick == p.nick_name:
                 return p
-        raise ValueError(Authentication_System.error_codes[2])
+        raise KayitBulunamadiHatasi("Kullanıcı Bulunamadı", detay=nick)
 
     # Verilen ID'ye sahip Person nesnesini bulur, yoksa hata fırlatır
     def search_id(self, id) -> Person:
@@ -92,24 +100,24 @@ class Authentication_System:
         try:
             aranan_id = int(id)
         except (TypeError, ValueError):
-            raise ValueError(Authentication_System.error_codes[3])
+            raise GecersizParametreHatasi("Geçersiz ID formatı", detay=id)
 
         if aranan_id in self.__persons:
             return self.__persons[aranan_id]
-        raise ValueError(Authentication_System.error_codes[3])
+        raise KayitBulunamadiHatasi("ID mevcut Değil", detay=id)
 
     # Kullanıcı adı ve şifreyi hash karşılaştırmasıyla doğrular, başarılıysa Person döndürür
     def login_player(self, nick: str, password: str) -> Person:
         try:
             p = self.search_name(nick)
-        except ValueError:
-            raise ValueError(Authentication_System.error_codes[4])
+        except KayitBulunamadiHatasi:
+            raise CloudGamingError("Başarısız Giriş")
 
         # Kullanıcının tuz değeri ile girilen şifreyi tekrar hashleyip karşılaştır
         try:
             salt_bytes = bytes.fromhex(p.salt)
         except ValueError:
-            raise ValueError(Authentication_System.error_codes[4])
+            raise CloudGamingError("Başarısız Giriş")
 
         password_hash = hashlib.pbkdf2_hmac(
             "sha256",
@@ -119,6 +127,5 @@ class Authentication_System:
         ).hex()
 
         if password_hash != p.password_hash:
-            raise ValueError(Authentication_System.error_codes[4])
+            raise CloudGamingError("Başarısız Giriş")
         return p
-                    
