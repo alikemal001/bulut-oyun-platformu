@@ -1,3 +1,4 @@
+from module_1.integration import Module1Gateway
 import os
 import tempfile
 import unittest
@@ -281,6 +282,63 @@ class TestGameCatalogService(unittest.TestCase):
             count = new_service.import_catalog(file_path)
             self.assertEqual(count, 2)
             self.assertEqual(len(new_service.list_all_games()), 2)
+class TestModule1Gateway(unittest.TestCase):
+    # Her test için temiz servis, örnek oyunlar ve entegrasyon köprüsü hazırlar
+    def setUp(self) -> None:
+        Repo.oyunlar.clear()
+        self.service = GameCatalogService()
+        self.sp = self.service.create_single_player_game("Minecraft", "Survival", "12+", 12)
+        self.mp = self.service.create_multiplayer_game("Counter Strike 2", "FPS", "16+", 10, 5)
+        self.service.publish_game(self.sp.game_id)
+        self.gateway = Module1Gateway(self.service)
+
+    # Test sonrası ortak ID sözlüğünü temizler
+    def tearDown(self) -> None:
+        Repo.oyunlar.clear()
+
+    # Ortak ID listesi, oynanabilir oyunlar, varlık kontrolü ve anlık görüntüyü test eder
+    def test_gateway_lookup_and_snapshot(self) -> None:
+        ids = self.gateway.get_registered_ids()
+        self.assertIn(self.sp.game_id, ids)
+        self.assertEqual(self.gateway.get_playable_game_ids(), [self.sp.game_id])
+        self.assertTrue(self.gateway.game_exists(self.sp.game_id))
+        self.assertFalse(self.gateway.game_exists("000000"))
+        self.assertFalse(self.gateway.game_exists(""))
+        snapshot = self.gateway.get_game_snapshot(self.sp.game_id)
+        self.assertEqual(snapshot["title"], "Minecraft")
+        self.assertIsInstance(self.gateway.get_stream_requirements(self.sp.game_id), dict)
+
+    # Modül 2 oturum uygunluk kontrolünün hata fırlatmadan yanıt döndürdüğünü test eder
+    def test_can_start_session_safe_responses(self) -> None:
+        ok_resp = self.gateway.can_start_session(self.sp.game_id, 15)
+        self.assertTrue(ok_resp["eligible"])
+        age_resp = self.gateway.can_start_session(self.sp.game_id, 10)
+        self.assertFalse(age_resp["eligible"])
+        draft_resp = self.gateway.can_start_session(self.mp.game_id, 20)
+        self.assertFalse(draft_resp["eligible"])
+        missing_resp = self.gateway.can_start_session("000000", 20)
+        self.assertFalse(missing_resp["eligible"])
+        self.assertEqual(missing_resp["requirements"], {})
+
+    # Modül 2 oturum başlangıcı bildiriminde oynanma sayacı artışını ve hata korumasını test eder
+    def test_notify_session_started(self) -> None:
+        ok_resp = self.gateway.notify_session_started(self.sp.game_id)
+        self.assertTrue(ok_resp["recorded"])
+        self.assertEqual(ok_resp["play_count"], 1)
+        draft_resp = self.gateway.notify_session_started(self.mp.game_id)
+        self.assertFalse(draft_resp["recorded"])
+        missing_resp = self.gateway.notify_session_started("000000")
+        self.assertFalse(missing_resp["recorded"])
+
+    # Modül 4 başarım ve hikâye bölümü doğrulama senaryolarını test eder
+    def test_verify_achievement_context(self) -> None:
+        self.assertTrue(self.gateway.verify_achievement_context(self.sp.game_id)["valid"])
+        self.assertTrue(self.gateway.verify_achievement_context(self.sp.game_id, 6)["valid"])
+        self.assertFalse(self.gateway.verify_achievement_context(self.sp.game_id, 99)["valid"])
+        self.assertFalse(self.gateway.verify_achievement_context(self.mp.game_id, 1)["valid"])
+        missing = self.gateway.verify_achievement_context("000000")
+        self.assertFalse(missing["valid"])
+        self.assertIsNone(missing["game_type"])
 
 
 if __name__ == "__main__":
