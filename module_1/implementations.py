@@ -120,7 +120,7 @@ class MultiplayerGame(GameBase):
     # En fazla oyuncu sayısını sınırlar içinde doğrulayıp günceller
     def max_players(self, value: int) -> None:
         if isinstance(value, bool) or not isinstance(value, int) or value < 2 or value > 200:
-            raise GameValidationError("max_players", "En fazla oyuncu sayısı 2 ile 200 arasında tam sayı olmalıdır.")
+            raise GameValidationError("max_players", "En fazla oyuncu sayısı 2 ile 200 arasında olmalıdır.")
         if hasattr(self, "_team_size") and value < self._team_size:
             raise GameValidationError("max_players", "En fazla oyuncu sayısı takım boyutundan küçük olamaz.")
         self._max_players = value

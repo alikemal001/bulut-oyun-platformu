@@ -31,10 +31,10 @@ class TestGameModels(unittest.TestCase):
 
     # Tek oyunculu oyun oluşturma, bölüm doğrulama ve sözlük dönüşümlerini test eder
     def test_single_player_creation_and_methods(self) -> None:
-        game = SinglePlayerGame("Kayıp Krallık", "RPG", "16+", 12, has_offline_save=True)
+        game = SinglePlayerGame("Level Devil", "Adventure", "12+", 240, has_offline_save=True)
         self.assertEqual(len(game.game_id), 6)
         self.assertEqual(game.get_game_type(), "Single Player")
-        self.assertEqual(game.chapter_count, 12)
+        self.assertEqual(game.chapter_count, 240)
         self.assertTrue(game.has_offline_save)
         self.assertTrue(game.is_valid_chapter(1))
         self.assertTrue(game.is_valid_chapter(12))
@@ -45,15 +45,15 @@ class TestGameModels(unittest.TestCase):
         data = game.to_dict()
         restored = SinglePlayerGame.from_dict(data)
         self.assertEqual(restored.title, game.title)
-        self.assertEqual(restored.chapter_count, 12)
+        self.assertEqual(restored.chapter_count, 240)
 
     # Çok oyunculu ve VR sınıflarının polimorfik metotlarını test eder
     def test_multiplayer_and_vr_polymorphism(self) -> None:
-        mp = MultiplayerGame("Arena FPS", "FPS", "18+", 10, 5)
+        mp = MultiplayerGame("Counter Strike 2", "FPS", "18+", 10, 5)
         vr = VirtualRealityGame("Siber Uzay", "Action", "12+", "Meta Quest 3")
         self.assertEqual(mp.get_game_type(), "Multiplayer")
         self.assertEqual(vr.get_game_type(), "Virtual Reality")
-        self.assertIn("Arena FPS", mp.get_summary())
+        self.assertIn("Counter Strike 2", mp.get_summary())
         self.assertIn("Meta Quest 3", vr.get_summary())
         self.assertIsInstance(mp.get_system_requirements(), dict)
         self.assertIsInstance(vr.get_system_requirements(), dict)

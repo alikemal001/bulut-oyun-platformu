@@ -18,14 +18,14 @@ def print_header(title: str) -> None:
 
 # Kataloğa farklı türlerde örnek oyunlar ekler ve nesneleri sözlükle döndürür
 def seed_sample_games(service: GameCatalogService) -> dict:
-    minecraft = service.create_single_player_game(
-        title="Minecraft",
-        genre="Survival",
+    LevelDevil = service.create_single_player_game(
+        title="Level Devil",
+        genre="Adventura",
         min_tier="12+",
-        chapter_count=12,
+        chapter_count=240,
         has_offline_save=True,
     )
-    cs2 = service.create_multiplayer_game(
+    CS2 = service.create_multiplayer_game(
         title="Counter Strike 2",
         genre="FPS",
         min_tier="16+",
@@ -49,8 +49,8 @@ def seed_sample_games(service: GameCatalogService) -> dict:
         }
     )
     return {
-        "minecraft": minecraft,
-        "cs2": cs2,
+        "Level Devil": LevelDevil,
+        "cs2": CS2,
         "vr_action": vr_action,
         "sp_puzzle": sp_puzzle,
     }
@@ -69,13 +69,13 @@ def demo_polymorphism_and_listing(service: GameCatalogService) -> None:
 # Oyun durum geçişlerini ve kurallara aykırı geçiş hatalarını gösterir
 def demo_status_lifecycle(service: GameCatalogService, games: dict) -> None:
     print_header("2. YAYIN DURUMU VE YAŞAM DÖNGÜSÜ")
-    mc_id = games["minecraft"].game_id
-    cs_id = games["cs2"].game_id
+    LD_id = games["Level Devil"].game_id
+    CS_id = games["CS2"].game_id
     vr_id = games["vr_action"].game_id
     puzzle_id = games["sp_puzzle"].game_id
 
-    service.publish_game(mc_id)
-    service.publish_game(cs_id)
+    service.publish_game(LD_id)
+    service.publish_game(CS_id)
     service.publish_game(vr_id)
     print(f"Yayınlanan oyun sayısı: {len(service.list_playable_games())}")
 
@@ -94,26 +94,26 @@ def demo_status_lifecycle(service: GameCatalogService, games: dict) -> None:
 # Modül 2 oturum uygunluğu ve Modül 4 bölüm doğrulama senaryolarını gösterir
 def demo_cross_module_integration(service: GameCatalogService, games: dict) -> None:
     print_header("3. MODÜL 2 VE MODÜL 4 ENTEGRASYON SENARYOLARI")
-    mc_id = games["minecraft"].game_id
-    cs_id = games["cs2"].game_id
+    LD_id = games["Level Devil"].game_id
+    CS_id = games["cs2"].game_id
     vr_id = games["vr_action"].game_id
 
     for age in (10, 14):
-        check = service.check_session_eligibility(mc_id, age)
+        check = service.check_session_eligibility(LD_id, age)
         print(f"Yaş {age} için '{games['minecraft'].title}' uygun mu?: {check['eligible']} -> {check['reason']}")
 
     for age in (14, 17):
-        check = service.check_session_eligibility(cs_id, age)
-        print(f"Yaş {age} için '{games['cs2'].title}' uygun mu?: {check['eligible']} -> {check['reason']}")
+        check = service.check_session_eligibility(CS_id, age)
+        print(f"Yaş {age} için '{games['CS2'].title}' uygun mu?: {check['eligible']} -> {check['reason']}")
 
     vr_check = service.check_session_eligibility(vr_id, 20)
     print(f"Bakımdaki '{games['vr_action'].title}' uygun mu?: {vr_check['eligible']} -> {vr_check['reason']}")
 
-    service.record_game_play(mc_id, 4)
-    service.record_game_play(cs_id, 9)
+    service.record_game_play(LD_id, 4)
+    service.record_game_play(CS_id, 9)
     print(
-        f"Güncel oynanma sayıları -> {games['minecraft'].title}: {service.get_game(mc_id).play_count}, "
-        f"{games['cs2'].title}: {service.get_game(cs_id).play_count}"
+        f"Güncel oynanma sayıları -> {games['minecraft'].title}: {service.get_game(LD_id).play_count}, "
+        f"{games['CS2'].title}: {service.get_game(CS_id).play_count}"
     )
 
     try:
@@ -121,9 +121,9 @@ def demo_cross_module_integration(service: GameCatalogService, games: dict) -> N
     except GameNotPlayableError as exc:
         print(f"Beklenen oynanabilirlik hatası yakalandı: {exc}")
 
-    print(f"Bölüm 6 geçerli mi ({games['minecraft'].title})?: {service.validate_story_chapter(mc_id, 6)}")
-    print(f"Bölüm 20 geçerli mi ({games['minecraft'].title})?: {service.validate_story_chapter(mc_id, 20)}")
-    print(f"Ortak ID'den isim çekme ({cs_id}): {Repo.id_ile_isim_getir(cs_id)}")
+    print(f"Bölüm 6 geçerli mi ({games['minecraft'].title})?: {service.validate_story_chapter(LD_id, 6)}")
+    print(f"Bölüm 20 geçerli mi ({games['minecraft'].title})?: {service.validate_story_chapter(LD_id, 20)}")
+    print(f"Ortak ID'den isim çekme ({CS_id}): {Repo.id_ile_isim_getir(CS_id)}")
 
 
 # Çoklu filtreleme, başlık araması ve en çok oynananlar listesini gösterir
@@ -132,8 +132,8 @@ def demo_filtering_and_reporting(service: GameCatalogService) -> None:
     playable_for_14 = service.filter_games(user_age=14, only_playable=True)
     print("14 yaş için oynanabilir oyunlar:", [g.title for g in playable_for_14])
 
-    search_results = service.search_games("strike")
-    print("'strike' arama sonuçları:", [g.title for g in search_results])
+    search_results = service.search_games("Level Devil")
+    print("'Level Devil' arama sonuçları:", [g.title for g in search_results])
 
     top_games = service.get_most_played_games(limit=2)
     print("En çok oynanan ilk 2 oyun:", [(g.title, g.play_count) for g in top_games])
@@ -162,7 +162,7 @@ def demo_json_persistence(service: GameCatalogService) -> None:
 def demo_validation_checks(service: GameCatalogService) -> None:
     print_header("6. DOĞRULAMA VE HATA YÖNETİMİ")
     try:
-        service.create_single_player_game("", "Survival", "12+", 5)
+        service.create_single_player_game("", "Adventure", "12+", 240)
     except GameValidationError as exc:
         print(f"Geçersiz başlık hatası yakalandı: {exc}")
 
