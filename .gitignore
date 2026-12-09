@@ -1,0 +1,15 @@
+# Python önbellek ve derlenmiş dosyaları
+__pycache__/
+*.py[cod]
+*$py.class
+
+# PDF dosyaları (sadece bu dosyayı engellemek için dosya adını yazabilirsiniz)
+Bulut Oyun Platformu Yönetim Sistemi.pdf
+# Veya projedeki hiçbir PDF gitmesin derseniz üstteki satır yerine şunu yazın:
+# *.pdf
+
+# Sanal ortam ve yaygın gereksizler
+.venv/
+venv/
+.env
+.DS_Store
