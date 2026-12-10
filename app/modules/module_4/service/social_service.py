@@ -1,8 +1,8 @@
-from models.achievement import SocialAchievement
-from models.base import AchievementBase
-from repository.game_repository import AchievementRepository
-from repository.player_repository import PlayerAchievementRepository
-from service.achievement_service import AchievementLeaderboard, AchievementService
+from app.modules.module_4.models.achievement import SocialAchievement
+from app.modules.module_4.models.base import AchievementBase
+from app.modules.module_4.repository.game_repository import AchievementRepository
+from app.modules.module_4.repository.player_repository import PlayerAchievementRepository
+from app.modules.module_4.service.achievement_service import AchievementLeaderboard, AchievementService
 
 
 # Arkadas listesi yonetimi, basarim acma ve sosyal akis paylasimini yoneten servis sinifidir

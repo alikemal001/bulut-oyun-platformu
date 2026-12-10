@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from models.achievement import (
+from app.modules.module_4.models.achievement import (
     CollectionAchievement,
     EventAchievement,
     SecretAchievement,
@@ -9,11 +9,11 @@ from models.achievement import (
     StoryAchievement,
     StreakAchievement,
 )
-from models.progress import AchievementProgress
-from repository.game_repository import AchievementRepository
-from repository.player_repository import PlayerAchievementRepository
-from service.achievement_service import AchievementService
-from service.social_service import SocialAchievementService
+from app.modules.module_4.models.progress import AchievementProgress
+from app.modules.module_4.repository.game_repository import AchievementRepository
+from app.modules.module_4.repository.player_repository import PlayerAchievementRepository
+from app.modules.module_4.service.achievement_service import AchievementService
+from app.modules.module_4.service.social_service import SocialAchievementService
 
 
 # Basarim ve sosyal modulunun tum ozelliklerini 2 JSON veritabaniyla calistirir

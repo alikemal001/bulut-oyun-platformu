@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from models.base import AchievementBase
+from app.modules.module_4.models.base import AchievementBase
 
 
 # Oyuncunun sayaca dayali basarim ilerlemesini kapsulleyerek takip eder

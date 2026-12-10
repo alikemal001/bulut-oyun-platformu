@@ -1,7 +1,7 @@
-from models.base import AchievementBase
-from models.progress import AchievementProgress
-from repository.game_repository import AchievementRepository
-from repository.player_repository import PlayerAchievementRepository
+from app.modules.module_4.models.base import AchievementBase
+from app.modules.module_4.models.progress import AchievementProgress
+from app.modules.module_4.repository.game_repository import AchievementRepository
+from app.modules.module_4.repository.player_repository import PlayerAchievementRepository
 
 
 # Basarim kayitlarina gore oyuncu puan ozetlerini ve liderlik siralamasini uretir

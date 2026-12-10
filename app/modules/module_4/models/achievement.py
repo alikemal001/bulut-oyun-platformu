@@ -1,4 +1,4 @@
-from models.base import AchievementBase
+from app.modules.module_4.models.base import AchievementBase
 
 
 # Hikaye bolumu tamamlandiginda acilan basarim sinifidir

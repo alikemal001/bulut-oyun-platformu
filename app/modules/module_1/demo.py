@@ -1,6 +1,6 @@
 import os
 import tempfile
-from module_1 import (
+from app.modules.module_1 import (
     GameCatalogService,
     GameNotPlayableError,
     GameValidationError,

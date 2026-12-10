@@ -1,18 +1,18 @@
-from module_1.integration import Module1Gateway
+from app.modules.module_1.integration import Module1Gateway
 import os
 import tempfile
 import unittest
-from module_1.base import GameBase
-from module_1.exceptions import (
+from app.modules.module_1.base import GameBase
+from app.modules.module_1.exceptions import (
     DuplicateGameError,
     GameNotFoundError,
     GameNotPlayableError,
     GameValidationError,
     InvalidStatusTransitionError,
 )
-from module_1.implementations import MultiplayerGame, SinglePlayerGame, VirtualRealityGame
-from module_1.repository.repo import Repo
-from module_1.service import GameCatalogService
+from app.modules.module_1.implementations import MultiplayerGame, SinglePlayerGame, VirtualRealityGame
+from app.modules.module_1.repository.repo import Repo
+from app.modules.module_1.service import GameCatalogService
 
 
 class TestGameModels(unittest.TestCase):

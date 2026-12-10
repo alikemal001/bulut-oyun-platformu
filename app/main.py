@@ -1,8 +1,8 @@
-from models.achievement import StoryAchievement
-from models.progress import AchievementProgress
-from repository.game_repository import AchievementRepository
-from repository.player_repository import PlayerAchievementRepository
-from service.achievement_service import AchievementService
+from app.modules.module_4.models.achievement import StoryAchievement
+from app.modules.module_4.models.progress import AchievementProgress
+from app.modules.module_4.repository.game_repository import AchievementRepository
+from app.modules.module_4.repository.player_repository import PlayerAchievementRepository
+from app.modules.module_4.service.achievement_service import AchievementService
 
 
 # Diger modullerden gelen game_id ve player_id ile oturum->basarim entegrasyonunu calistirir

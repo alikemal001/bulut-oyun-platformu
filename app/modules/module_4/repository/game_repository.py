@@ -3,7 +3,7 @@ import random
 from abc import ABC, abstractmethod
 from pathlib import Path
 
-from models.base import AchievementBase
+from app.modules.module_4.models.base import AchievementBase
 
 
 # JSON tabanli depo siniflari icin ortak dosya okuma, yazma ve yol dogrulama temel sinifidir

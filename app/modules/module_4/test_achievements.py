@@ -9,9 +9,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from demo import run_demo
-from main import run_integration
-from models.achievement import (
+from app.modules.module_4.demo import run_demo
+from app.main import run_integration
+from app.modules.module_4.models.achievement import (
     CollectionAchievement,
     EventAchievement,
     SecretAchievement,
@@ -20,12 +20,12 @@ from models.achievement import (
     StoryAchievement,
     StreakAchievement,
 )
-from models.base import AchievementBase
-from models.progress import AchievementProgress
-from repository.game_repository import AchievementRepository, JsonRepositoryBase
-from repository.player_repository import PlayerAchievementRepository
-from service.achievement_service import AchievementLeaderboard, AchievementService
-from service.social_service import SocialAchievementService
+from app.modules.module_4.models.base import AchievementBase
+from app.modules.module_4.models.progress import AchievementProgress
+from app.modules.module_4.repository.game_repository import AchievementRepository, JsonRepositoryBase
+from app.modules.module_4.repository.player_repository import PlayerAchievementRepository
+from app.modules.module_4.service.achievement_service import AchievementLeaderboard, AchievementService
+from app.modules.module_4.service.social_service import SocialAchievementService
 
 
 # Duck-typing ve sinir durum testleri icin minimum basarim taklit sinifi

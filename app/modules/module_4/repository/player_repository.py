@@ -1,7 +1,7 @@
 from pathlib import Path
 
-from models.base import AchievementBase
-from repository.game_repository import JsonRepositoryBase
+from app.modules.module_4.models.base import AchievementBase
+from app.modules.module_4.repository.game_repository import JsonRepositoryBase
 
 
 # Oyuncularin kazandigi basarimlari player_id -> {game_id: [basarim_idleri]} biciminde yonetir
