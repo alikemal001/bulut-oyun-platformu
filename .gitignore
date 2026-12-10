@@ -1,4 +1,5 @@
-# Python bytecode ve önbellek dosyaları
+﻿@"
+# Python önbellek ve derlenmiş dosyaları
 __pycache__/
 *.py[cod]
 *$py.class
@@ -8,6 +9,9 @@ __pycache__/
 venv/
 env/
 ENV/
+
+# Ortam değişkenleri
+.env
 
 # Test ve kapsama (coverage) çıktıları
 .pytest_cache/
@@ -24,3 +28,4 @@ Thumbs.db
 
 # Proje yönerge PDF dosyası
 Bulut Oyun Platformu Yönetim Sistemi.pdf
+"@ | Set-Content -Encoding UTF8 .gitignore
