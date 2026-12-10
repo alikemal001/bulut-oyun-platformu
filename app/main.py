@@ -132,8 +132,35 @@ def ondalik_iste(etiket: str, varsayilan: float | None = None) -> float:
         raise ValueError(f"'{etiket}' için geçerli bir sayı girilmelidir.") from exc
 
 
+# Modül 4 birim testlerinin beklediği oturum->başarım entegrasyon senaryosunu çalıştırır
+def run_integration() -> list[dict]:
+    player_1 = "usr_101"
+    player_2 = "usr_202"
+    game_1 = "game_space_ops"
+
+    game_repo = AchievementRepository(persist=False)
+    player_repo = PlayerAchievementRepository(persist=False)
+    service = AchievementService(game_repo, player_repo)
+
+    st_1 = service.define_achievement(StoryAchievement, player_1, game_1, 20, target_chapter=1)
+    service.define_achievement(StoryAchievement, player_2, game_1, 20, target_chapter=2)
+    service.unlock_achievement(st_1.achievement_id, 1, player_id=player_1, game_id=game_1)
+
+    progress_records = [
+        AchievementProgress("100001", player_1, game_1, target=30, points=10),
+        AchievementProgress("100002", player_1, game_1, target=60, points=50),
+        AchievementProgress("100001", player_2, game_1, target=30, points=10),
+    ]
+
+    service.update_progress_from_session(player_1, game_1, duration_minutes=30, progress_records=progress_records)
+    service.update_progress_from_session(player_1, game_1, duration_minutes=30, progress_records=progress_records)
+    service.update_progress_from_session(player_2, game_1, duration_minutes=15, progress_records=progress_records)
+
+    return service.generate_leaderboard(game_id=game_1, extra_records=progress_records)
+
+
 # Modül 1, Modül 2 ve Modül 4 arasındaki tüm entegrasyon adımlarını izole ortamda çalıştırır
-def run_integration() -> dict:
+def run_full_integration() -> dict:
     kutu_baslik("MODÜL 1 → MODÜL 2 → MODÜL 4 TAM ENTEGRASYON SENARYOSU", MOR)
     eski_veritabani = game_session_base.veritabani
     eski_sunucular = list(Server.aktif_sunucular)
@@ -306,7 +333,7 @@ class CloudGamingTUI:
         self.player_ach_repo = PlayerAchievementRepository(persist=True)
         self.ach_service = AchievementService(self.ach_repo, self.player_ach_repo)
         self.social_service = SocialAchievementService(self.ach_repo, player_repository=self.player_ach_repo)
-        self.progress_records: list[AchievementProgress] = []
+        self.progress_records: list[AchievementProgress] = self.ach_repo.progress_records
 
         self.aktif_oyuncu = None
         self.aktif_oyuncu_yasi = 18
@@ -348,7 +375,7 @@ class CloudGamingTUI:
 
             if secim == "1":
                 ekrani_temizle()
-                run_integration()
+                run_full_integration()
                 devam_bekle()
             elif secim == "2":
                 self.hesap_ve_cuzdan_menusu()
@@ -795,7 +822,7 @@ class CloudGamingTUI:
                             hedef_dk = tamsayi_iste("Hedef oyun süresi (dakika)", varsayilan=15)
                             puan = tamsayi_iste("Puan", varsayilan=30)
                             prog = AchievementProgress(self.ach_repo.generate_unique_id(), self.aktif_oyuncu.id, gid, target=hedef_dk, points=puan)
-                            self.progress_records.append(prog)
+                            self.ach_repo.add_progress(prog)
                             durum_mesaji(f"Süre hedefi eklendi (ID: {prog.achievement_id}, Oyun: {secilen_oyun.title}, Hedef: {hedef_dk} dk)", "basari")
                 elif secim == "3":
                     if self._aktif_oyuncu_gerekli():
@@ -804,22 +831,33 @@ class CloudGamingTUI:
                             ["Başarım ID", "Oyun ID", "Özet", "Puan"],
                             [[a.achievement_id, a.game_id, a.get_summary(), a.points] for a in kayitlar],
                         )
+                        oyuncu_hedefleri = [p for p in self.progress_records if p.player_id == str(self.aktif_oyuncu.id)]
+                        if oyuncu_hedefleri:
+                            print(f"\n{KALIN}Süre Bazlı İlerleme Hedefleriniz:{SIFIRLA}")
+                            tablo_yazdir(
+                                ["Hedef ID", "Oyun ID", "İlerleme", "Tamamlama", "Puan", "Durum"],
+                                [
+                                    [p.achievement_id, p.game_id, f"{p.current}/{p.target} dk", f"%{p.completion_rate}", p.points, "unlocked" if p.unlocked else "in_progress"]
+                                    for p in oyuncu_hedefleri
+                                ],
+                            )
                         if kayitlar:
-                            islem = input("\n[1] Aç  [2] Geri Al: ").strip()
-                            aid = input("Başarım ID: ").strip()
-                            if islem == "1":
-                                deger_raw = input("İlerleme değeri (sayı, gizli kod veya virgüllü öğeler): ").strip()
-                                if "," in deger_raw:
-                                    deger = [x.strip() for x in deger_raw.split(",") if x.strip()]
-                                elif deger_raw.isdigit():
-                                    deger = int(deger_raw)
-                                else:
-                                    deger = deger_raw
-                                acildi = self.ach_service.unlock_achievement(aid, deger, player_id=self.aktif_oyuncu.id)
-                                durum_mesaji("Başarım açıldı!" if acildi else "Koşul henüz sağlanmadı.", "basari" if acildi else "uyari")
-                            elif islem == "2":
-                                geri = self.ach_service.revoke_achievement(aid, player_id=self.aktif_oyuncu.id)
-                                durum_mesaji("Başarım geri alındı." if geri else "Başarım bulunamadı.", "basari" if geri else "uyari")
+                            islem = input("\n[1] Aç  [2] Geri Al  [0] İptal: ").strip()
+                            if islem in ("1", "2"):
+                                aid = input("Başarım ID: ").strip()
+                                if islem == "1":
+                                    deger_raw = input("İlerleme değeri (sayı, gizli kod veya virgüllü öğeler): ").strip()
+                                    if "," in deger_raw:
+                                        deger = [x.strip() for x in deger_raw.split(",") if x.strip()]
+                                    elif deger_raw.isdigit():
+                                        deger = int(deger_raw)
+                                    else:
+                                        deger = deger_raw
+                                    acildi = self.ach_service.unlock_achievement(aid, deger, player_id=self.aktif_oyuncu.id)
+                                    durum_mesaji("Başarım açıldı!" if acildi else "Koşul henüz sağlanmadı.", "basari" if acildi else "uyari")
+                                elif islem == "2":
+                                    geri = self.ach_service.revoke_achievement(aid, player_id=self.aktif_oyuncu.id)
+                                    durum_mesaji("Başarım geri alındı." if geri else "Başarım bulunamadı.", "basari" if geri else "uyari")
                 elif secim == "4":
                     if self._aktif_oyuncu_gerekli():
                         print(f"\nMevcut Arkadaşlar: {self.social_service.get_friends(self.aktif_oyuncu.id)}")
@@ -848,10 +886,17 @@ class CloudGamingTUI:
                         [[e["player_id"], e["game_id"], e["achievement_id"], e["action"], e.get("note", e.get("points", ""))] for e in akis],
                     )
                 elif secim == "6":
-                    top3 = self.ach_service.get_top_players(limit=3, extra_records=self.progress_records)
+                    siralama = self.ach_service.generate_leaderboard(extra_records=self.progress_records)
+                    satirlar = []
+                    for r in siralama:
+                        try:
+                            nick = self.auth.search_id(r["player_id"]).nick_name
+                        except CloudGamingError:
+                            nick = "-"
+                        satirlar.append([r["rank"], r["player_id"], nick, r["points"], r["unlocked_count"], r["total_count"], f"%{r['completion_pct']}"])
                     tablo_yazdir(
-                        ["Sıra", "Oyuncu ID", "Toplam Puan", "Açılan", "Toplam", "Tamamlama"],
-                        [[r["rank"], r["player_id"], r["points"], r["unlocked_count"], r["total_count"], f"%{r['completion_pct']}"] for r in top3],
+                        ["Sıra", "Oyuncu ID", "Kullanıcı Adı", "Toplam Puan", "Açılan", "Toplam", "Tamamlama"],
+                        satirlar,
                     )
                 else:
                     durum_mesaji("Geçersiz seçim.", "uyari")
@@ -863,7 +908,7 @@ class CloudGamingTUI:
 # Komut satırı argümanına göre otomatik entegrasyon demosunu veya etkileşimli TUI'yi başlatır
 def main() -> None:
     if "--demo" in sys.argv or "--integration" in sys.argv:
-        run_integration()
+        run_full_integration()
         return
     tui = CloudGamingTUI(baslangic_sunuculari=[("TR", 50, 12), ("EU", 50, 22)])
     tui.calistir()

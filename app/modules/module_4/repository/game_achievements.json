@@ -1,17 +1,16 @@
 {
-  "game_space_ops": [
-    "187335",
-    "961923",
-    "878682",
-    "756906",
-    "518322",
-    "609236"
-  ],
-  "game_fantasy": [
-    "960006",
-    "488170"
-  ],
   "217479": [
-    "139212"
+    "598458"
+  ],
+  "_records": [
+    {
+      "achievement_id": "598458",
+      "player_id": "175347",
+      "game_id": "217479",
+      "points": 25,
+      "status": "unlocked",
+      "target_chapter": 10,
+      "ach_type": "StoryAchievement"
+    }
   ]
 }

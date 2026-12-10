@@ -70,10 +70,97 @@ class AchievementRepository(JsonRepositoryBase):
             persist=persist,
         )
         self._records: list = []
+        self._progress_records: list = []
         self._game_index: dict[str, list[str]] = self._read_json_dict() if self._persist else {}
+        if self._persist:
+            self._load_persisted_objects()
         if records is not None:
             for item in records:
                 self.add(item)
+
+    # Bellek ve diskteki süre bazlı ilerleme (AchievementProgress) kayıtlarını döndürür
+    @property
+    def progress_records(self) -> list:
+        return self._progress_records
+
+    # Yeni bir AchievementProgress kaydını depoya ekler ve JSON dosyasına kaydeder
+    def add_progress(self, progress) -> None:
+        from app.modules.module_4.models.progress import AchievementProgress
+
+        if not isinstance(progress, AchievementProgress):
+            raise TypeError("progress bir AchievementProgress nesnesi olmalidir.")
+        self._progress_records.append(progress)
+        self.save_state()
+
+    # Bellek içi kayıt ve durum değişikliklerini game_achievements.json dosyasına kalıcı olarak yazar
+    def save_state(self) -> None:
+        if not self._persist:
+            return
+        self._write_json_dict(self._build_disk_payload())
+
+    # JSON dosyasındaki _records ve _progress bloklarını ilgili sınıf nesnelerine dönüştürerek belleğe yükler
+    def _load_persisted_objects(self) -> None:
+        if not self._json_path.exists():
+            return
+        raw = json.loads(self._json_path.read_text(encoding="utf-8"))
+        if not isinstance(raw, dict):
+            return
+        cls_map = self._achievement_class_map()
+        for entry in raw.get("_records", []):
+            if not isinstance(entry, dict):
+                continue
+            cls = cls_map.get(entry.get("ach_type"))
+            if cls is None:
+                continue
+            item = cls.from_dict(entry)
+            key = self._record_key(item)
+            if not any(self._record_key(existing) == key for existing in self._records):
+                self._records.append(item)
+        from app.modules.module_4.models.progress import AchievementProgress
+
+        for prog_data in raw.get("_progress", []):
+            if isinstance(prog_data, dict):
+                self._progress_records.append(AchievementProgress.from_dict(prog_data))
+
+    # Disk kaydı için {game_id: [ids]} indeksini ve tam başarım/ilerleme kayıtlarını tek sözlükte birleştirir
+    def _build_disk_payload(self) -> dict:
+        payload: dict = {gid: list(ids) for gid, ids in self._game_index.items()}
+        cls_map = self._achievement_class_map()
+        serialized_records = []
+        for item in self._records:
+            type_name = item.__class__.__name__
+            if type_name in cls_map and hasattr(item, "to_dict"):
+                data = item.to_dict()
+                data["ach_type"] = type_name
+                serialized_records.append(data)
+        if serialized_records:
+            payload["_records"] = serialized_records
+        if self._progress_records:
+            payload["_progress"] = [p.to_dict() for p in self._progress_records]
+        return payload
+
+    # Desteklenen tüm AchievementBase alt sınıflarının ad -> sınıf eşlemesini döndürür
+    @staticmethod
+    def _achievement_class_map() -> dict:
+        from app.modules.module_4.models.achievement import (
+            CollectionAchievement,
+            EventAchievement,
+            SecretAchievement,
+            SkillAchievement,
+            SocialAchievement,
+            StoryAchievement,
+            StreakAchievement,
+        )
+
+        return {
+            "StoryAchievement": StoryAchievement,
+            "SkillAchievement": SkillAchievement,
+            "SocialAchievement": SocialAchievement,
+            "SecretAchievement": SecretAchievement,
+            "EventAchievement": EventAchievement,
+            "StreakAchievement": StreakAchievement,
+            "CollectionAchievement": CollectionAchievement,
+        }
 
     # Mevcut tum basarim ID'lerinden farkli 6 haneli benzersiz bir basarim ID'si uretir
     def generate_unique_id(self) -> str:
@@ -91,6 +178,8 @@ class AchievementRepository(JsonRepositoryBase):
         known = {ach_id for ids in self._game_index.values() for ach_id in ids}
         for item in self._records:
             known.add(AchievementBase._normalize_id(item.achievement_id, "achievement_id"))
+        for prog in self._progress_records:
+            known.add(AchievementBase._normalize_id(prog.achievement_id, "achievement_id"))
         return known
 
     # Otomatik 6 haneli ID ureterek yeni basarim olusturur, depolar ve JSON'a kaydeder
@@ -130,7 +219,7 @@ class AchievementRepository(JsonRepositoryBase):
         if ach_id not in game_ids:
             game_ids.append(ach_id)
         if self._persist:
-            self._write_json_dict(self._game_index)
+            self._write_json_dict(self._build_disk_payload())
 
     # Basarim kimligine (ve istege bagli oyuncu/oyun kimligine) gore kayit bulur
     def get_by_id(
@@ -209,7 +298,7 @@ class AchievementRepository(JsonRepositoryBase):
             if not still_exists:
                 self._remove_id_from_index(ach_id, gid)
             if self._persist:
-                self._write_json_dict(self._game_index)
+                self._write_json_dict(self._build_disk_payload())
             return True
         if player_id is not None:
             return False
@@ -219,7 +308,7 @@ class AchievementRepository(JsonRepositoryBase):
             if self._remove_id_from_index(clean_ach_id, gid):
                 removed_from_index = True
         if removed_from_index and self._persist:
-            self._write_json_dict(self._game_index)
+            self._write_json_dict(self._build_disk_payload())
         return removed_from_index
 
     # JSON indeksinden belirli oyun altindaki basarim kimligini kaldirir
@@ -247,6 +336,11 @@ class AchievementRepository(JsonRepositoryBase):
     def _validate_payload(self, raw: dict) -> dict[str, list[str]]:
         cleaned: dict[str, list[str]] = {}
         for gid, ids in raw.items():
+            # Kalici nesne/ilerleme depolama anahtarlarini indeks dogrulamasinda atla
+            if gid in ("_records", "_progress"):
+                if not isinstance(ids, list):
+                    raise ValueError(f"{gid} alani liste olmalidir.")
+                continue
             if not isinstance(ids, list):
                 raise ValueError("Her game_id degeri basarim ID listesi olmalidir.")
             cleaned[AchievementBase._normalize_id(gid, "game_id")] = [

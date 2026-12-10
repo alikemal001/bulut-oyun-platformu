@@ -18,8 +18,8 @@ except ImportError:
         KayitBulunamadiHatasi,
     )
 
-# cuzdan.json dosyasının çalışma dizininden bağımsız olarak bu dosyanın yanındaki tam yolu
-CUZDAN_DOSYA_YOLU = os.path.join(os.path.dirname(__file__), "cuzdan.json")
+# cuzdan.json dosyasının çalışma dizininden bağımsız olarak repository klasöründeki tam yolu
+CUZDAN_DOSYA_YOLU = os.path.join(os.path.dirname(os.path.dirname(__file__)), "repository", "cuzdan.json")
 
 
 # Oyuncu cüzdan bakiyelerini, bakiye yüklemelerini, oturum tahsilatlarını ve işlem geçmişini yöneten sınıf

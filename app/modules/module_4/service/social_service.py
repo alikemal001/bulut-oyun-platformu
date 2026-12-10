@@ -79,6 +79,7 @@ class SocialAchievementService:
         if not item.evaluate_unlock_condition(progress_value):
             return False
         AchievementService.apply_unlock_and_persist(item, self._player_repository)
+        self._repository.save_state()
         self._append_feed_event(
             item, action="unlocked", points=AchievementLeaderboard._awarded_points(item)
         )

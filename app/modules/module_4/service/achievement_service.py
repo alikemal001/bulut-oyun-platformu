@@ -130,6 +130,10 @@ class AchievementService:
             raise TypeError("Gecerli bir PlayerAchievementRepository nesnesi bekleniyor.")
         self._game_repo = game_repository
         self._player_repo = player_repository
+        # Diskten yuklenen basarim kayitlarinin acilma durumunu player_achievements.json ile senkronize et
+        for item in self._game_repo.get_all():
+            if self._player_repo.has_unlocked(item.player_id, item.game_id, item.achievement_id):
+                item.status = "unlocked"
 
     # Benzersiz 6 haneli ID ile yeni basarim tanimlar ve 1. JSON'a kaydeder
     def define_achievement(
@@ -170,6 +174,7 @@ class AchievementService:
         if not item.evaluate_unlock_condition(progress_value):
             return False
         self.apply_unlock_and_persist(item, self._player_repo)
+        self._game_repo.save_state()
         return True
 
     # Acik durumdaki basarimi geri alir ve 2. JSON kaydindan cikarir
@@ -189,6 +194,7 @@ class AchievementService:
         else:
             item.status = "revoked"
         self._player_repo.revoke_unlocked(item.player_id, item.game_id, item.achievement_id)
+        self._game_repo.save_state()
         return True
 
     # Oyuncunun belirli bir oyundaki veya tum oyunlardaki toplam basarim puanini hesaplar
@@ -234,6 +240,7 @@ class AchievementService:
                 if hasattr(item, "evaluate_unlock_condition") and item.evaluate_unlock_condition(minutes):
                     self.apply_unlock_and_persist(item, self._player_repo)
                     newly_unlocked.append(item.achievement_id)
+        self._game_repo.save_state()
         return newly_unlocked
 
     # Tum kayitlar uzerinden liderlik tablosu siralamasini uretir
