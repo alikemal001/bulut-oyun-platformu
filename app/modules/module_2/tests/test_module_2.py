@@ -17,6 +17,7 @@ from app.modules.module_2.error import (
     KayitBulunamadiHatasi,
     OturumDurumHatasi,
     SunucuHatasi,
+    YetkiHatasi,
 )
 from app.modules.module_2.repository import Authentication_System, Person, SessionRepository
 from app.modules.module_2.Servis import BillingService, Server
@@ -290,6 +291,26 @@ class TestRepositoryVeServis(Module2TestBase):
             self.auth.register_player("emre", "123", "123")
         with self.assertRaises(CloudGamingError):
             self.auth.login_player("emre", "yanlis_sifre")
+
+    # Admin yetkisi doğrulama, yetki devri ve JSON kalıcılığını test eder
+    def test_admin_yetki_sistemi(self):
+        admin = self.auth.register_player("patron", "1234", "1234", is_admin=True)
+        normal = self.auth.register_player("oyuncu", "1234", "1234")
+        self.assertTrue(self.auth.is_admin(admin.id))
+        self.assertFalse(self.auth.is_admin(normal.id))
+
+        with self.assertRaises(YetkiHatasi):
+            self.auth.require_admin(normal.id)
+        with self.assertRaises(YetkiHatasi):
+            self.auth.set_admin(normal.id, normal.id, True)
+
+        self.auth.set_admin(admin.id, normal.id, True)
+        self.assertTrue(self.auth.is_admin(normal.id))
+
+        # Yeniden yüklendiğinde admin bilgisinin JSON'dan korunduğunu doğrula
+        yeniden_auth = Authentication_System(db_path=self.auth_path)
+        self.assertTrue(yeniden_auth.is_admin(admin.id))
+        self.assertTrue(yeniden_auth.is_admin(normal.id))
 
     # Server bölge/kapasite doğrulamaları ve sunucu ekleme/silme işlemlerini test eder
     def test_server_yonetimi(self):

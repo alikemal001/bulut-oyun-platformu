@@ -312,10 +312,10 @@ class GameCatalogService:
             "by_genre": self.get_genre_distribution(),
         }
 
-    # Mevcut kataloğu belirtilen JSON dosyasına dışa aktarır
-    def export_catalog(self, file_path: str) -> None:
+    # Mevcut kataloğu belirtilen veya varsayılan JSON dosyasına dışa aktarır
+    def export_catalog(self, file_path: str = None) -> None:
         self._repo.save_to_json(file_path)
 
-    # Belirtilen JSON dosyasından oyunları kataloğa içe aktarır
-    def import_catalog(self, file_path: str) -> int:
+    # Belirtilen veya varsayılan JSON dosyasından oyunları kataloğa içe aktarır
+    def import_catalog(self, file_path: str = None) -> int:
         return self._repo.load_from_json(file_path)

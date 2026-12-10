@@ -5,11 +5,11 @@ from datetime import datetime
 try:
     from ..repository import sessionRepository
     from ..Servis import BillingService, Server
-    from ..error import GecersizParametreHatasi
+    from ..error import GecersizParametreHatasi, OturumDurumHatasi
 except ImportError:
     from repository import sessionRepository
     from Servis import BillingService, Server
-    from error import GecersizParametreHatasi
+    from error import GecersizParametreHatasi, OturumDurumHatasi
 
 veritabani = sessionRepository.SessionRepository()
 
@@ -18,8 +18,18 @@ class GameSessionBase(ABC):
     #geçmişte üretilen idlerin listesi
     session_id_katalog = veritabani.session_id_katalog()
 
-    # Oyuncu/oyun ID'lerini ve cüzdan bakiyesini doğrular, uygun sunucuyu seçer ve sunucuda oturumu başlatır
-    def __init__(self, player_id, game_id, billing_service, server=None):
+    # Oyuncu/oyun ID'lerini, katalog uygunluğunu ve bakiyeyi doğrular, uygun sunucuda oturumu başlatır
+    def __init__(
+        self,
+        player_id,
+        game_id,
+        billing_service,
+        server=None,
+        catalog_gateway=None,
+        user_age=18,
+        achievement_service=None,
+        progress_records=None,
+    ):
         # player_id'nin bool olmadığını ve 6 haneli tam sayı olduğunu doğrula
         if isinstance(player_id, bool):
             raise GecersizParametreHatasi("Geçersiz kullanıcı id", detay=player_id)
@@ -42,6 +52,15 @@ class GameSessionBase(ABC):
             raise GecersizParametreHatasi("Geçersiz oyun id", detay=game_id)
         self._game_id = game_id_int
 
+        # Modül 1 katalog köprüsü verildiyse oyunun yayında ve yaşa uygun olduğunu doğrula
+        if catalog_gateway is not None:
+            uygunluk = catalog_gateway.can_start_session(str(self._game_id), user_age)
+            if not uygunluk.get("eligible", False):
+                raise OturumDurumHatasi(
+                    uygunluk.get("reason", "Oyun oturum başlatmaya uygun değil."),
+                    detay=self._game_id,
+                )
+
         # Dışarıdan verilen ödeme/cüzdan servisini doğrula ve oturum öncesi bakiye kontrolü yap
         if not isinstance(billing_service, BillingService):
             raise GecersizParametreHatasi("Geçerli bir BillingService nesnesi verilmelidir")
@@ -49,6 +68,10 @@ class GameSessionBase(ABC):
         # Yetersiz bakiyede sunucuda oturum açılmadan BakiyeHatasi fırlatılır
         self._billing_service.on_bakiye_kontrolu(self._player_id)
 
+        self._catalog_gateway = catalog_gateway
+        self._achievement_service = achievement_service
+        self._progress_records = progress_records
+        self._unlocked_achievements = []
         self._duration_minutes = 0
         self._session_id = self.session_id_uretme()
 
@@ -64,6 +87,10 @@ class GameSessionBase(ABC):
 
         self._status = self._server.oturum_baslat(self.player_id)
         self.session_id_kaydetme(self.session_id)
+
+        # Modül 1 katalog servisinde oyunun oynanma sayacını otomatik artır
+        if self._catalog_gateway is not None:
+            self._catalog_gateway.notify_session_started(str(self._game_id))
 
         self._baslangic_zamani = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
@@ -144,14 +171,13 @@ class GameSessionBase(ABC):
     def resume(self):
         self._status = self._server.resume(self.player_id)
 
-    # Oturumu sonlandırır, toplam süreyi günceller, ücreti cüzdandan keser ve veritabanına kaydeder
-    def finished(self):
-        if self._status == "finished":
-            return
-        self._status, gecen_zaman = self._server.finish(self.player_id)
-        if gecen_zaman is not None:
-            self._duration_minutes += gecen_zaman
-        # Oturum maliyetini oyuncunun cüzdanından otomatik olarak tahsil et
+    # Oturum bittiğinde yeni açılan başarım ID'lerinin kopyasını döndürür
+    @property
+    def unlocked_achievements(self):
+        return list(self._unlocked_achievements)
+
+    # Oturum sonlanınca cüzdan tahsilatı, veritabanı kaydı ve Modül 4 başarım güncellemesini yürütür
+    def _tamamlama_islemleri(self):
         self._billing_service.oturum_tahsil_et(
             self.player_id,
             self.session_id,
@@ -161,6 +187,22 @@ class GameSessionBase(ABC):
         )
         veritabani.save_session(self.to_dict(), self.player_id, self.session_id)
         veritabani.aktif_oturumlar.pop(self.player_id, None)
+        if self._achievement_service is not None and self._duration_minutes > 0:
+            self._unlocked_achievements = self._achievement_service.update_progress_from_session(
+                self.player_id,
+                self.game_id,
+                self._duration_minutes,
+                progress_records=self._progress_records,
+            )
+
+    # Oturumu sonlandırır, toplam süreyi günceller, ücreti cüzdandan keser ve entegrasyonları çalıştırır
+    def finished(self):
+        if self._status == "finished":
+            return
+        self._status, gecen_zaman = self._server.finish(self.player_id)
+        if gecen_zaman is not None:
+            self._duration_minutes += gecen_zaman
+        self._tamamlama_islemleri()
 
     # Dakika cinsinden verilen süreyi "SS:DD" (örn. "01:05") biçimine çevirir
     @staticmethod

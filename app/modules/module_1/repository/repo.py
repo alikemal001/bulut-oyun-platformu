@@ -6,10 +6,20 @@ from ..exceptions import DuplicateGameError, GameNotFoundError, GameValidationEr
 
 class Repo:
     oyunlar = {}
+    DEFAULT_JSON_PATH = os.path.join(os.path.dirname(__file__), "games.json")
 
-    # Depo nesnesini boş oyun koleksiyonu ile başlatır
-    def __init__(self) -> None:
+    # Depo nesnesini boş oyun koleksiyonu ve varsayılan JSON dosya yolu ile başlatır
+    def __init__(self, json_path: str = None, persist: bool = False) -> None:
         self._games = {}
+        self._json_path = self._validate_path(json_path) if json_path is not None else self.DEFAULT_JSON_PATH
+        self._persist = bool(persist)
+        if self._persist and os.path.exists(self._json_path) and os.path.getsize(self._json_path) > 0:
+            self.load_from_json(self._json_path)
+
+    @property
+    # Depolama için kullanılan JSON dosya yolunu döndürür
+    def json_path(self) -> str:
+        return self._json_path
 
     @classmethod
     # Daha önce kullanılmamış 6 haneli benzersiz oyun kimliği üretir
@@ -46,6 +56,8 @@ class Repo:
             raise DuplicateGameError(game.game_id)
         self._games[game.game_id] = game
         self.id_kaydetme(game.title, game.game_id)
+        if self._persist:
+            self.save_to_json(self._json_path)
 
     # Depoda kayıtlı bir oyun nesnesini günceller
     def update(self, game) -> None:
@@ -57,6 +69,8 @@ class Repo:
             raise GameNotFoundError(game.game_id)
         self._games[game.game_id] = game
         self.id_kaydetme(game.title, game.game_id)
+        if self._persist:
+            self.save_to_json(self._json_path)
 
     # Verilen kimliğe sahip oyunu depodan siler ve silinen nesneyi döndürür
     def delete(self, game_id: str):
@@ -65,6 +79,8 @@ class Repo:
             raise GameNotFoundError(cleaned_id)
         removed_game = self._games.pop(cleaned_id)
         self.id_silme(cleaned_id)
+        if self._persist:
+            self.save_to_json(self._json_path)
         return removed_game
 
     # Verilen kimliğe sahip oyunu döndürür veya yoksa hata fırlatır
@@ -98,6 +114,8 @@ class Repo:
         for game_id in list(self._games.keys()):
             self.id_silme(game_id)
         self._games.clear()
+        if self._persist:
+            self.save_to_json(self._json_path)
 
     # Belirtilen oyun türüne göre büyük küçük harf duyarsız filtreleme yapar
     def filter_by_genre(self, genre: str) -> list:
@@ -145,9 +163,9 @@ class Repo:
         sorted_games = sorted(self._games.values(), key=lambda game: game.play_count, reverse=True)
         return sorted_games[:limit]
 
-    # Depodaki tüm oyunları belirtilen JSON dosyasına kaydeder
-    def save_to_json(self, file_path: str) -> None:
-        cleaned_path = self._validate_path(file_path)
+    # Depodaki tüm oyunları belirtilen veya varsayılan JSON dosyasına kaydeder
+    def save_to_json(self, file_path: str = None) -> None:
+        cleaned_path = self._validate_path(file_path) if file_path is not None else self._json_path
         parent_dir = os.path.dirname(cleaned_path)
         if parent_dir:
             os.makedirs(parent_dir, exist_ok=True)
@@ -155,13 +173,15 @@ class Repo:
         with open(cleaned_path, "w", encoding="utf-8") as file:
             json.dump(serialized, file, ensure_ascii=False, indent=4)
 
-    # Belirtilen JSON dosyasındaki oyun kayıtlarını okuyup depoya yükler
-    def load_from_json(self, file_path: str) -> int:
+    # Belirtilen veya varsayılan JSON dosyasındaki oyun kayıtlarını okuyup depoya yükler
+    def load_from_json(self, file_path: str = None) -> int:
         from ..implementations import MultiplayerGame, SinglePlayerGame, VirtualRealityGame
 
-        cleaned_path = self._validate_path(file_path)
+        cleaned_path = self._validate_path(file_path) if file_path is not None else self._json_path
         if not os.path.exists(cleaned_path):
             raise GameValidationError("file_path", "Belirtilen JSON dosyası bulunamadı.")
+        if os.path.getsize(cleaned_path) == 0:
+            return 0
         with open(cleaned_path, "r", encoding="utf-8") as file:
             raw_data = json.load(file)
         if not isinstance(raw_data, list):

@@ -184,7 +184,7 @@ class GameBase(ABC):
     @classmethod
     # Geçerli tüm oyun durumlarını döndürür
     def get_valid_statuses(cls) -> tuple:
-        return cls.STATUS
+        return cls.VALID_STATUS
 
     @classmethod
     # Geçerli tüm yaş seviyelerini döndürür

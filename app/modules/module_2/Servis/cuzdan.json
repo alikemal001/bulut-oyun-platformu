@@ -1,4 +1,112 @@
 {
-    "bakiyeler": {},
-    "islemler": []
+    "bakiyeler": {
+        "175347": 10675.0,
+        "739421": 102820.0
+    },
+    "islemler": [
+        {
+            "islem_id": 248524,
+            "player_id": 175347,
+            "tutar": 250.0,
+            "islem_turu": "yukleme",
+            "aciklama": "Cüzdan bakiye yüklemesi",
+            "tarih": "2026-12-10 20:30:08"
+        },
+        {
+            "islem_id": 438994,
+            "player_id": 175347,
+            "tutar": 25.0,
+            "islem_turu": "bonus",
+            "aciklama": "%10 Yükleme Bonusu",
+            "tarih": "2026-12-10 20:30:08"
+        },
+        {
+            "islem_id": 891455,
+            "player_id": 175347,
+            "tutar": 600.0,
+            "islem_turu": "harcama",
+            "aciklama": "HighQualitySession (24 dk) - ID:229843",
+            "tarih": "2026-12-10 20:52:20"
+        },
+        {
+            "islem_id": 549963,
+            "player_id": 739421,
+            "tutar": 1000.0,
+            "islem_turu": "yukleme",
+            "aciklama": "Cüzdan bakiye yüklemesi",
+            "tarih": "2026-12-10 21:53:16"
+        },
+        {
+            "islem_id": 113782,
+            "player_id": 739421,
+            "tutar": 100.0,
+            "islem_turu": "bonus",
+            "aciklama": "%10 Yükleme Bonusu",
+            "tarih": "2026-12-10 21:53:16"
+        },
+        {
+            "islem_id": 631607,
+            "player_id": 739421,
+            "tutar": 1980.0,
+            "islem_turu": "harcama",
+            "aciklama": "HighQualitySession (90 dk) - ID:333119",
+            "tarih": "2026-12-10 21:58:53"
+        },
+        {
+            "islem_id": 657650,
+            "player_id": 739421,
+            "tutar": 100000.0,
+            "islem_turu": "yukleme",
+            "aciklama": "Cüzdan bakiye yüklemesi",
+            "tarih": "2026-12-10 22:00:16"
+        },
+        {
+            "islem_id": 842336,
+            "player_id": 739421,
+            "tutar": 10000.0,
+            "islem_turu": "bonus",
+            "aciklama": "%10 Yükleme Bonusu",
+            "tarih": "2026-12-10 22:00:16"
+        },
+        {
+            "islem_id": 866372,
+            "player_id": 739421,
+            "tutar": 900.0,
+            "islem_turu": "harcama",
+            "aciklama": "StandardSession (90 dk) - ID:744987",
+            "tarih": "2026-12-10 22:00:54"
+        },
+        {
+            "islem_id": 488537,
+            "player_id": 739421,
+            "tutar": 3000.0,
+            "islem_turu": "harcama",
+            "aciklama": "HighQualitySession (120 dk) - ID:203469",
+            "tarih": "2026-12-10 22:01:25"
+        },
+        {
+            "islem_id": 326612,
+            "player_id": 739421,
+            "tutar": 2400.0,
+            "islem_turu": "harcama",
+            "aciklama": "LowLatencySession (120 dk) - ID:438180",
+            "tarih": "2026-12-10 22:04:44"
+        },
+        {
+            "islem_id": 294041,
+            "player_id": 175347,
+            "tutar": 10000.0,
+            "islem_turu": "yukleme",
+            "aciklama": "Cüzdan bakiye yüklemesi",
+            "tarih": "2026-12-10 22:11:18"
+        },
+        {
+            "islem_id": 586432,
+            "player_id": 175347,
+            "tutar": 1000.0,
+            "islem_turu": "bonus",
+            "aciklama": "%10 Yükleme Bonusu",
+            "tarih": "2026-12-10 22:11:18"
+        }
+    ]
 }

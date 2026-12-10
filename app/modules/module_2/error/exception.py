@@ -34,3 +34,8 @@ class KayitBulunamadiHatasi(CloudGamingError):
 class BakiyeHatasi(CloudGamingError):
     """Cüzdan bakiyesinin oturum başlatmak veya ödemeyi tamamlamak için yetersiz olması."""
     pass
+
+
+class YetkiHatasi(CloudGamingError):
+    """Yalnızca admin yetkisine sahip kullanıcıların yapabileceği işlem denemeleri."""
+    pass

@@ -6,9 +6,9 @@ from .person import Person
 
 # Hem paket içinden (relative) hem de doğrudan module_2 dizininden çalışabilecek hata import'u
 try:
-    from ..error import CloudGamingError, GecersizParametreHatasi, KayitBulunamadiHatasi
+    from ..error import CloudGamingError, GecersizParametreHatasi, KayitBulunamadiHatasi, YetkiHatasi
 except ImportError:
-    from error import CloudGamingError, GecersizParametreHatasi, KayitBulunamadiHatasi
+    from error import CloudGamingError, GecersizParametreHatasi, KayitBulunamadiHatasi, YetkiHatasi
 
 # veriTabani.json dosyasının çalışma dizininden bağımsız olarak bu dosyanın yanındaki tam yolu
 DB_PATH = os.path.join(os.path.dirname(__file__), "veriTabani.json")
@@ -29,8 +29,9 @@ class Authentication_System:
                     if not str(k_id).isdigit():
                         continue
                     int_id = int(k_id)
+                    admin_bayrak = bool(degerler[3]) if len(degerler) > 3 else False
                     self.__persons[int_id] = Person(
-                        int_id, degerler[0], degerler[1], degerler[2]
+                        int_id, degerler[0], degerler[1], degerler[2], is_admin=admin_bayrak
                     )
 
     # 6 haneli, mevcut kullanıcılarla çakışmayan benzersiz bir oyuncu ID'si üretir
@@ -42,7 +43,7 @@ class Authentication_System:
                 return yeni_id
 
     # Yeni kullanıcıyı doğrular, şifresini tuzlayıp hashler ve veritabanına kaydeder
-    def register_player(self, nick_name: str, password: str, password_again: str) -> Person:
+    def register_player(self, nick_name: str, password: str, password_again: str, is_admin: bool = False) -> Person:
         # Kullanıcı adı ve şifrenin boş veya sadece boşluktan oluşmadığını kontrol et
         if not isinstance(nick_name, str) or not nick_name.strip():
             raise GecersizParametreHatasi("Kullanıcı adı boş olamaz")
@@ -74,7 +75,7 @@ class Authentication_System:
         ).hex()
 
         #Person nesnesi olarak ekle ve dosyaya kaydet
-        self.__persons[yeni_id] = Person(yeni_id, nick_name, salt, password_hash)
+        self.__persons[yeni_id] = Person(yeni_id, nick_name, salt, password_hash, is_admin=bool(is_admin))
         self.save()
         return self.__persons[yeni_id]
 
@@ -82,10 +83,31 @@ class Authentication_System:
     def save(self):
         veri = {}
         for k_id, p in self.__persons.items():
-            veri[str(k_id)] = [p.nick_name, p.salt, p.password_hash]
+            veri[str(k_id)] = [p.nick_name, p.salt, p.password_hash, p.is_admin]
 
         with open(self._db_path, "w", encoding="utf-8") as f:
             json.dump(veri, f, indent=4, ensure_ascii=False)
+
+    # Belirtilen kullanıcının admin yetkisine sahip olup olmadığını döndürür
+    def is_admin(self, player_id) -> bool:
+        return self.search_id(player_id).is_admin
+
+    # İşlemi yapan kullanıcının admin olduğunu doğrular; değilse YetkiHatasi fırlatır
+    def require_admin(self, player_id) -> Person:
+        kisi = self.search_id(player_id)
+        if not kisi.is_admin:
+            raise YetkiHatasi("Bu işlem için admin yetkisi gereklidir.", detay=kisi.nick_name)
+        return kisi
+
+    # Mevcut bir adminin başka bir kullanıcıya admin yetkisi vermesini veya almasını sağlar
+    def set_admin(self, actor_id, target_id, yetki: bool = True) -> Person:
+        self.require_admin(actor_id)
+        if not isinstance(yetki, bool):
+            raise GecersizParametreHatasi("Admin yetkisi True veya False olmalıdır.", detay=yetki)
+        hedef = self.search_id(target_id)
+        hedef.is_admin = yetki
+        self.save()
+        return hedef
 
     # Verilen kullanıcı adına sahip Person nesnesini bulur, yoksa hata fırlatır
     def search_name(self, nick: str) -> Person:

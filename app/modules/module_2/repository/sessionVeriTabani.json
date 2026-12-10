@@ -1,1 +1,46 @@
-{}
+{
+    "175347": {
+        "229843": {
+            "oturum_turu": "HighQualitySession",
+            "game_id": 217479,
+            "sunucu_bolge": "TR",
+            "baslangic_zamani": "2026-12-10 20:42:56",
+            "sure_dakika": 24,
+            "maliyet_tl": 600
+        }
+    },
+    "739421": {
+        "333119": {
+            "oturum_turu": "HighQualitySession",
+            "game_id": 217479,
+            "sunucu_bolge": "TR",
+            "baslangic_zamani": "2026-12-10 21:57:55",
+            "sure_dakika": 90,
+            "maliyet_tl": 1980
+        },
+        "744987": {
+            "oturum_turu": "StandardSession",
+            "game_id": 217479,
+            "sunucu_bolge": "TR",
+            "baslangic_zamani": "2026-12-10 22:00:32",
+            "sure_dakika": 90,
+            "maliyet_tl": 900
+        },
+        "203469": {
+            "oturum_turu": "HighQualitySession",
+            "game_id": 217479,
+            "sunucu_bolge": "TR",
+            "baslangic_zamani": "2026-12-10 22:01:12",
+            "sure_dakika": 120,
+            "maliyet_tl": 3000
+        },
+        "438180": {
+            "oturum_turu": "LowLatencySession",
+            "game_id": 217479,
+            "sunucu_bolge": "TR",
+            "baslangic_zamani": "2026-12-10 22:04:34",
+            "sure_dakika": 120,
+            "maliyet_tl": 2400
+        }
+    }
+}

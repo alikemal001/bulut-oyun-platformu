@@ -1,0 +1,15 @@
+[
+    {
+        "game_id": "217479",
+        "title": "CyberPunk2077",
+        "genre": "Action-RPG",
+        "min_tier": "18+",
+        "play_count": 5,
+        "status": "published",
+        "game_type": "Single Player",
+        "created_at": "2026-12-10T21:50:44",
+        "updated_at": "2026-12-10T22:04:34",
+        "chapter_count": 10,
+        "has_offline_save": true
+    }
+]

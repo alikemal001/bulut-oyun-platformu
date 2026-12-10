@@ -1,1 +1,1 @@
-from .exception import CloudGamingError, GecersizParametreHatasi, SunucuHatasi, OturumDurumHatasi, KayitBulunamadiHatasi, BakiyeHatasi
+from .exception import CloudGamingError, GecersizParametreHatasi, SunucuHatasi, OturumDurumHatasi, KayitBulunamadiHatasi, BakiyeHatasi, YetkiHatasi
