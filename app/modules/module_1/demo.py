@@ -50,7 +50,7 @@ def seed_sample_games(service: GameCatalogService) -> dict:
     )
     return {
         "Level Devil": LevelDevil,
-        "cs2": CS2,
+        "CS2": CS2,
         "vr_action": vr_action,
         "sp_puzzle": sp_puzzle,
     }
@@ -95,12 +95,12 @@ def demo_status_lifecycle(service: GameCatalogService, games: dict) -> None:
 def demo_cross_module_integration(service: GameCatalogService, games: dict) -> None:
     print_header("3. MODÜL 2 VE MODÜL 4 ENTEGRASYON SENARYOLARI")
     LD_id = games["Level Devil"].game_id
-    CS_id = games["cs2"].game_id
+    CS_id = games["CS2"].game_id
     vr_id = games["vr_action"].game_id
 
     for age in (10, 14):
         check = service.check_session_eligibility(LD_id, age)
-        print(f"Yaş {age} için '{games['minecraft'].title}' uygun mu?: {check['eligible']} -> {check['reason']}")
+        print(f"Yaş {age} için '{games['Level Devil'].title}' uygun mu?: {check['eligible']} -> {check['reason']}")
 
     for age in (14, 17):
         check = service.check_session_eligibility(CS_id, age)
