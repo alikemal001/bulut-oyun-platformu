@@ -30,8 +30,14 @@ class Authentication_System:
                         continue
                     int_id = int(k_id)
                     admin_bayrak = bool(degerler[3]) if len(degerler) > 3 else False
+                    yas_degeri = int(degerler[4]) if len(degerler) > 4 else 18
                     self.__persons[int_id] = Person(
-                        int_id, degerler[0], degerler[1], degerler[2], is_admin=admin_bayrak
+                        int_id,
+                        degerler[0],
+                        degerler[1],
+                        degerler[2],
+                        is_admin=admin_bayrak,
+                        age=yas_degeri,
                     )
 
     # 6 haneli, mevcut kullanıcılarla çakışmayan benzersiz bir oyuncu ID'si üretir
@@ -42,13 +48,26 @@ class Authentication_System:
             if yeni_id not in self.__persons:
                 return yeni_id
 
+    # Kayıtlı tüm oyuncuları liste olarak döndürür
+    def list_players(self) -> list[Person]:
+        return list(self.__persons.values())
+
     # Yeni kullanıcıyı doğrular, şifresini tuzlayıp hashler ve veritabanına kaydeder
-    def register_player(self, nick_name: str, password: str, password_again: str, is_admin: bool = False) -> Person:
-        # Kullanıcı adı ve şifrenin boş veya sadece boşluktan oluşmadığını kontrol et
+    def register_player(
+        self,
+        nick_name: str,
+        password: str,
+        password_again: str,
+        is_admin: bool = False,
+        age: int = 18,
+    ) -> Person:
+        # Kullanıcı adı, şifre ve yaş değerlerinin geçerliliğini kontrol et
         if not isinstance(nick_name, str) or not nick_name.strip():
             raise GecersizParametreHatasi("Kullanıcı adı boş olamaz")
         if not isinstance(password, str) or not password.strip():
             raise GecersizParametreHatasi("Şifre boş olamaz")
+        if isinstance(age, bool) or not isinstance(age, int) or age < 0:
+            raise GecersizParametreHatasi("Yaş negatif olmayan bir tam sayı olmalıdır.", detay=age)
 
         nick_name = nick_name.strip()
 
@@ -75,7 +94,9 @@ class Authentication_System:
         ).hex()
 
         #Person nesnesi olarak ekle ve dosyaya kaydet
-        self.__persons[yeni_id] = Person(yeni_id, nick_name, salt, password_hash, is_admin=bool(is_admin))
+        self.__persons[yeni_id] = Person(
+            yeni_id, nick_name, salt, password_hash, is_admin=bool(is_admin), age=age
+        )
         self.save()
         return self.__persons[yeni_id]
 
@@ -83,7 +104,7 @@ class Authentication_System:
     def save(self):
         veri = {}
         for k_id, p in self.__persons.items():
-            veri[str(k_id)] = [p.nick_name, p.salt, p.password_hash, p.is_admin]
+            veri[str(k_id)] = [p.nick_name, p.salt, p.password_hash, p.is_admin, p.age]
 
         with open(self._db_path, "w", encoding="utf-8") as f:
             json.dump(veri, f, indent=4, ensure_ascii=False)

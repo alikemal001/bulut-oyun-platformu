@@ -325,6 +325,18 @@ class TestRepositoryVeServis(Module2TestBase):
         with self.assertRaises(KayitBulunamadiHatasi):
             Server.sunucu_sil(self.eu_server)
 
+    # Kayıtta girilen yaş bilgisinin JSON'a kaydedildiğini ve girişte geri yüklendiğini test eder
+    def test_kayitta_yas_kaliciligi(self):
+        kisi = self.auth.register_player("yagiz_test", "sifre123", "sifre123", age=21)
+        self.assertEqual(kisi.age, 21)
+        for hatali_yas in (-1, True, "21"):
+            with self.assertRaises(GecersizParametreHatasi):
+                self.auth.register_player(f"u_{hatali_yas}", "123", "123", age=hatali_yas)
+
+        yeniden_auth = Authentication_System(db_path=self.auth_path)
+        giris = yeniden_auth.login_player("yagiz_test", "sifre123")
+        self.assertEqual(giris.age, 21)
+
 
 if __name__ == "__main__":
     unittest.main()

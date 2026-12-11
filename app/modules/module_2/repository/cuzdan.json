@@ -1,7 +1,8 @@
 {
     "bakiyeler": {
         "175347": 9845.0,
-        "739421": 102820.0
+        "739421": 101120.0,
+        "925002": 1.1e+18
     },
     "islemler": [
         {
@@ -123,6 +124,38 @@
             "islem_turu": "harcama",
             "aciklama": "StandardSession (82 dk) - ID:539732",
             "tarih": "2026-12-11 20:16:55"
+        },
+        {
+            "islem_id": 834195,
+            "player_id": 739421,
+            "tutar": 800.0,
+            "islem_turu": "harcama",
+            "aciklama": "StandardSession (80 dk) - ID:711549",
+            "tarih": "2026-12-11 21:23:25"
+        },
+        {
+            "islem_id": 396594,
+            "player_id": 739421,
+            "tutar": 900.0,
+            "islem_turu": "harcama",
+            "aciklama": "StandardSession (90 dk) - ID:891146",
+            "tarih": "2026-12-11 21:24:08"
+        },
+        {
+            "islem_id": 929359,
+            "player_id": 925002,
+            "tutar": 1e+18,
+            "islem_turu": "yukleme",
+            "aciklama": "Cüzdan bakiye yüklemesi",
+            "tarih": "2026-12-11 21:33:39"
+        },
+        {
+            "islem_id": 736415,
+            "player_id": 925002,
+            "tutar": 1e+17,
+            "islem_turu": "bonus",
+            "aciklama": "%10 Yükleme Bonusu",
+            "tarih": "2026-12-11 21:33:39"
         }
     ]
 }

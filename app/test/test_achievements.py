@@ -617,6 +617,111 @@ class TestPuanToplamaServisVeEntegrasyon(unittest.TestCase):
         self.assertEqual(board[1]["player_id"], "usr_202")
         self.assertEqual(board[1]["points"], 0)
 
+    # Sistem sablonlariyla liderlik tablosu, player_achievements senkronizasyonu ve kismi ilerleme kaydini test eder
+    def test_sistem_sablonlari_liderlik_ve_kismi_ilerleme_kaliciligi(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            g_path = Path(tmp_dir) / "game_achievements.json"
+            p_path = Path(tmp_dir) / "player_achievements.json"
+
+            g_repo = AchievementRepository(json_path=g_path, persist=True)
+            p_repo = PlayerAchievementRepository(json_path=p_path, persist=True)
+            st = StoryAchievement("601001", "system", "217479", 15, target_chapter=1)
+            sr = StreakAchievement("601011", "system", "217479", 45, target_streak=7)
+            co = CollectionAchievement("601012", "system", "217479", 55, required_items=["A", "B", "C"])
+            g_repo.add(st)
+            g_repo.add(sr)
+            g_repo.add(co)
+
+            # player_achievements.json uzerinde dogrudan kayitli kazanim liderlik tablosuna yansimali
+            p_repo.record_unlocked(
+                "739421",
+                "217479",
+                "601001",
+                details={"achievement_id": "601001", "ach_type": "StoryAchievement", "points": 15, "status": "unlocked"},
+            )
+            svc = AchievementService(g_repo, p_repo)
+            board = svc.generate_leaderboard(include_players=["739421", "175347"])
+            self.assertEqual(board[0]["player_id"], "739421")
+            self.assertEqual(board[0]["points"], 15)
+            self.assertEqual(board[0]["unlocked_count"], 1)
+            self.assertEqual(board[0]["total_count"], 3)
+            self.assertEqual(board[0]["completion_pct"], 33.3)
+            self.assertEqual(board[1]["player_id"], "175347")
+            self.assertEqual(board[1]["points"], 0)
+
+            # Kismi seri ve koleksiyon ilerlemesi diske kaydedilip yeniden yuklenebilmeli
+            self.assertFalse(svc.unlock_achievement("601011", 3, player_id="739421", game_id="217479"))
+            self.assertFalse(svc.unlock_achievement("601012", ["A", "B"], player_id="739421", game_id="217479"))
+
+            g_repo2 = AchievementRepository(json_path=g_path, persist=True)
+            p_repo2 = PlayerAchievementRepository(json_path=p_path, persist=True)
+            svc2 = AchievementService(g_repo2, p_repo2)
+            saved_sr = g_repo2.get_by_id("601011", player_id="739421", game_id="217479")
+            saved_co = g_repo2.get_by_id("601012", player_id="739421", game_id="217479")
+            self.assertIsNotNone(saved_sr)
+            self.assertEqual(saved_sr.best_streak, 3)
+            self.assertEqual(saved_sr.status, "in_progress")
+            self.assertIsNotNone(saved_co)
+            self.assertEqual(saved_co.collected_items, ["A", "B"])
+            self.assertEqual(saved_co.status, "in_progress")
+
+            # Kalan tek koleksiyon ogesi verilince basarim acilmali ve 3/3 gorunmeli
+            self.assertTrue(svc2.unlock_achievement("601012", ["C"], player_id="739421", game_id="217479"))
+            self.assertEqual(saved_co.collected_items, ["A", "B", "C"])
+            self.assertEqual(saved_co.get_summary(), "[Collection] 601012 | 3/3 | unlocked")
+            self.assertTrue(p_repo2.has_unlocked("739421", "217479", "601012"))
+
+    # Arkadas ekleme ve cikarma islemlerinin JSON'da kalici oldugunu test eder
+    def test_arkadas_listesi_json_kaliciligi(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            g_path = Path(tmp_dir) / "game_achievements.json"
+            p_path = Path(tmp_dir) / "player_achievements.json"
+
+            g_repo = AchievementRepository(json_path=g_path, persist=True)
+            p_repo = PlayerAchievementRepository(json_path=p_path, persist=True)
+            social = SocialAchievementService(g_repo, player_repository=p_repo)
+            self.assertTrue(social.add_friend("739421", "175347"))
+            self.assertTrue(social.add_friend("739421", "913556"))
+
+            # Program yeniden acildiginda arkadas listesi diskten yuklenmeli
+            g_repo2 = AchievementRepository(json_path=g_path, persist=True)
+            p_repo2 = PlayerAchievementRepository(json_path=p_path, persist=True)
+            social2 = SocialAchievementService(g_repo2, player_repository=p_repo2)
+            self.assertEqual(social2.get_friends("739421"), ["175347", "913556"])
+            self.assertEqual(social2.get_friends("175347"), ["739421"])
+
+            # Arkadas cikarildiginda bu degisiklik de diskte kalici olmali
+            self.assertTrue(social2.remove_friend("739421", "913556"))
+            p_repo3 = PlayerAchievementRepository(json_path=p_path, persist=True)
+            social3 = SocialAchievementService(g_repo2, player_repository=p_repo3)
+            self.assertEqual(social3.get_friends("739421"), ["175347"])
+            self.assertEqual(social3.get_friends("913556"), [])
+
+    # Paylasilan basarimlarin shared_achievements.json'a kaydedilip yeni oturumda gorundugunu test eder
+    def test_paylasilan_basarimlar_json_kaliciligi(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            g_path = Path(tmp_dir) / "game_achievements.json"
+            p_path = Path(tmp_dir) / "player_achievements.json"
+            s_path = Path(tmp_dir) / "shared_achievements.json"
+
+            g_repo = AchievementRepository(json_path=g_path, persist=True)
+            p_repo = PlayerAchievementRepository(json_path=p_path, persist=True)
+            ach = g_repo.create_achievement(StoryAchievement, "739421", "217479", 20, target_chapter=1)
+            social = SocialAchievementService(g_repo, player_repository=p_repo, feed_json_path=s_path)
+            olay = social.share_achievement(ach.achievement_id, note="Ilk bolum tamam!", player_id="739421")
+            self.assertIsNotNone(olay)
+            self.assertTrue(s_path.exists())
+
+            # Baska bir oturum/servis ornegi acildiginda paylasimlar kaybolmamali
+            g_repo2 = AchievementRepository(json_path=g_path, persist=True)
+            p_repo2 = PlayerAchievementRepository(json_path=p_path, persist=True)
+            social2 = SocialAchievementService(g_repo2, player_repository=p_repo2, feed_json_path=s_path)
+            feed = social2.get_feed()
+            self.assertEqual(len(feed), 1)
+            self.assertEqual(feed[0]["achievement_id"], ach.achievement_id)
+            self.assertEqual(feed[0]["note"], "Ilk bolum tamam!")
+            self.assertEqual(len(social2.get_player_feed("739421")), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

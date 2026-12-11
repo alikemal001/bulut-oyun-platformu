@@ -19,9 +19,12 @@ class PlayerAchievementRepository(JsonRepositoryBase):
             json_path=json_path if json_path is not None else self.DEFAULT_JSON_PATH,
             persist=persist,
         )
+        self._friends: dict[str, list[str]] = {}
         self._data: dict[str, dict[str, dict | list[str]]] = (
             self._read_json_dict() if self._persist else {}
         )
+        if self._persist:
+            self._friends = self._read_friends_from_disk()
 
     # Oyuncunun belirli bir oyunda kazandigi basarimi (varsa puan/tur detaylariyla) JSON dosyasina kaydeder
     def record_unlocked(
@@ -67,7 +70,7 @@ class PlayerAchievementRepository(JsonRepositoryBase):
                 unlocked_list.append(aid)
 
         if self._persist:
-            self._write_json_dict(self._data)
+            self._write_json_dict(self._build_disk_payload())
 
     # Geri alinan basarimi oyuncunun kazanilmis kayitlarindan cikarir
     def revoke_unlocked(
@@ -93,7 +96,7 @@ class PlayerAchievementRepository(JsonRepositoryBase):
         if not player_games:
             del self._data[pid]
         if self._persist:
-            self._write_json_dict(self._data)
+            self._write_json_dict(self._build_disk_payload())
         return True
 
     # Oyuncunun belirtilen oyundaki basarimi daha once kazanip kazanmadigini kontrol eder
@@ -179,10 +182,70 @@ class PlayerAchievementRepository(JsonRepositoryBase):
             }
         return sonuc
 
+    # Kayitli arkadas listelerini {player_id: [friend_ids]} biciminde okur
+    def get_friends_map(self) -> dict[str, list[str]]:
+        source = self._read_friends_from_disk() if self._persist else self._friends
+        return {pid: list(fids) for pid, fids in source.items()}
+
+    # Arkadas haritasini dogrulayarak bellege ve (persist=True ise) JSON dosyasina kaydeder
+    def save_friends_map(self, friends_map: dict[str, set[str] | list[str]]) -> None:
+        if not isinstance(friends_map, dict):
+            raise ValueError("friends_map bir sozluk olmalidir.")
+        cleaned: dict[str, list[str]] = {}
+        for pid, fids in friends_map.items():
+            clean_pid = AchievementBase._normalize_id(pid, "player_id")
+            clean_fids = sorted({
+                AchievementBase._normalize_id(fid, "friend_id")
+                for fid in fids
+            })
+            if clean_fids:
+                cleaned[clean_pid] = clean_fids
+        if self._persist:
+            self._data = self._read_json_dict()
+        self._friends = cleaned
+        if self._persist:
+            self._write_json_dict(self._build_disk_payload())
+
+    # Disk kaydi icin oyuncu kazanimlarini ve varsa _friends blogunu birlestirir
+    def _build_disk_payload(self) -> dict:
+        payload: dict = dict(self._data)
+        if self._friends:
+            payload["_friends"] = {pid: list(fids) for pid, fids in self._friends.items()}
+        return payload
+
+    # JSON dosyasindaki _friends blogunu okuyup dogrular
+    def _read_friends_from_disk(self) -> dict[str, list[str]]:
+        import json
+
+        if not self._json_path.exists():
+            return {}
+        try:
+            raw = json.loads(self._json_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            raise ValueError(f"{self._json_path.name} gecerli JSON degil.") from exc
+        if not isinstance(raw, dict):
+            return {}
+        raw_friends = raw.get("_friends", {})
+        if not isinstance(raw_friends, dict):
+            raise ValueError("_friends alani sozluk olmalidir.")
+        cleaned: dict[str, list[str]] = {}
+        for pid, fids in raw_friends.items():
+            if not isinstance(fids, list):
+                raise ValueError("Her _friends degeri liste olmalidir.")
+            clean_pid = AchievementBase._normalize_id(pid, "player_id")
+            cleaned[clean_pid] = sorted({
+                AchievementBase._normalize_id(fid, "friend_id") for fid in fids
+            })
+        return cleaned
+
     # JSON kok sozlugunu {player_id: {game_id: [ids] veya {id: detay}}} semasina gore dogrular
     def _validate_payload(self, raw: dict) -> dict[str, dict[str, dict | list[str]]]:
         cleaned: dict[str, dict[str, dict | list[str]]] = {}
         for pid, games in raw.items():
+            if pid == "_friends":
+                if not isinstance(games, dict):
+                    raise ValueError("_friends alani sozluk olmalidir.")
+                continue
             if not isinstance(games, dict):
                 raise ValueError("Her player_id degeri oyun sozlugu olmalidir.")
             clean_pid = AchievementBase._normalize_id(pid, "player_id")

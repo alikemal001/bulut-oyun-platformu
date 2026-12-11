@@ -1,7 +1,27 @@
+from app.modules.module_4.models.achievement import CollectionAchievement, StreakAchievement
 from app.modules.module_4.models.base import AchievementBase
 from app.modules.module_4.models.progress import AchievementProgress
 from app.modules.module_4.repository.game_repository import AchievementRepository
 from app.modules.module_4.repository.player_repository import PlayerAchievementRepository
+
+
+# player_achievements.json'da kayitli olup sablonu bulunmayan kazanimlar icin hafif kayit
+class _PersistedUnlockRecord:
+    # Kalici kazanim kaydini oyuncu, oyun, basarim ve puan bilgileriyle olusturur
+    def __init__(self, achievement_id: str, player_id: str, game_id: str, points: int) -> None:
+        self.achievement_id = achievement_id
+        self.player_id = player_id
+        self.game_id = game_id
+        self.points = max(0, int(points))
+        self.status = "unlocked"
+
+    # Kaydin acik oldugunu dondurur
+    def is_unlocked(self) -> bool:
+        return True
+
+    # Kazanilan puani dondurur
+    def get_awarded_points(self) -> int:
+        return self.points
 
 
 # Basarim kayitlarina gore oyuncu puan ozetlerini ve liderlik siralamasini uretir
@@ -29,7 +49,26 @@ class AchievementLeaderboard:
         ]
         unlocked_items = [item for item in filtered if self._is_unlocked(item)]
         total_points = sum(self._awarded_points(item) for item in unlocked_items)
-        total_count = len(filtered)
+        system_templates = [
+            item
+            for item in self.records
+            if AchievementBase._normalize_id(item.player_id, "player_id") == "system"
+            and (
+                clean_game_id is None
+                or AchievementBase._normalize_id(item.game_id, "game_id") == clean_game_id
+            )
+        ]
+        if system_templates:
+            unique_keys = {
+                (
+                    AchievementBase._normalize_id(item.game_id, "game_id"),
+                    AchievementBase._normalize_id(item.achievement_id, "achievement_id"),
+                )
+                for item in (filtered + system_templates)
+            }
+            total_count = len(unique_keys)
+        else:
+            total_count = len(filtered)
         unlocked_count = len(unlocked_items)
         completion_pct = round((unlocked_count / total_count) * 100, 1) if total_count else 0.0
         return {
@@ -42,13 +81,17 @@ class AchievementLeaderboard:
         }
 
     # Oyuncularin puan ve acilan basarim sayisina gore siralamasini dondurur
-    def rankings(self, game_id: str | int | None = None) -> list[dict]:
+    def rankings(
+        self,
+        game_id: str | int | None = None,
+        include_players: list[str | int] | None = None,
+    ) -> list[dict]:
         clean_game_id = (
             AchievementBase._normalize_id(game_id, "game_id")
             if game_id is not None
             else None
         )
-        players = sorted({
+        player_set = {
             AchievementBase._normalize_id(item.player_id, "player_id")
             for item in self.records
             if AchievementBase._normalize_id(item.player_id, "player_id") != "system"
@@ -56,7 +99,13 @@ class AchievementLeaderboard:
                 clean_game_id is None
                 or AchievementBase._normalize_id(item.game_id, "game_id") == clean_game_id
             )
-        })
+        }
+        if include_players:
+            for pid in include_players:
+                clean_pid = AchievementBase._normalize_id(pid, "player_id")
+                if clean_pid != "system":
+                    player_set.add(clean_pid)
+        players = sorted(player_set)
         board = [self.player_summary(pid, game_id=clean_game_id) for pid in players]
         board.sort(key=lambda entry: (-entry["points"], -entry["unlocked_count"], entry["player_id"]))
         for rank, entry in enumerate(board, start=1):
@@ -69,9 +118,14 @@ class AchievementLeaderboard:
         return board[0] if board else None
 
     # Liderlik tablosundaki ilk N oyuncuyu (varsayilan ilk 3) dondurur
-    def top_players(self, limit: int = 3, game_id: str | int | None = None) -> list[dict]:
+    def top_players(
+        self,
+        limit: int = 3,
+        game_id: str | int | None = None,
+        include_players: list[str | int] | None = None,
+    ) -> list[dict]:
         clean_limit = AchievementBase._require_int(limit, "limit", min_value=1)
-        return self.rankings(game_id=game_id)[:clean_limit]
+        return self.rankings(game_id=game_id, include_players=include_players)[:clean_limit]
 
     # Belirli bir oyun icin toplam basarim ve puan istatistigi dondurur
     def game_stats(self, game_id: str | int) -> dict:
@@ -133,10 +187,46 @@ class AchievementService:
             raise TypeError("Gecerli bir PlayerAchievementRepository nesnesi bekleniyor.")
         self._game_repo = game_repository
         self._player_repo = player_repository
-        # Diskten yuklenen basarim kayitlarinin acilma durumunu player_achievements.json ile senkronize et
+        self._sync_from_player_repo()
+
+    # player_achievements.json icindeki kazanimlari oyun deposundaki kayitlarla senkronize eder
+    def _sync_from_player_repo(self) -> list:
         for item in self._game_repo.get_all():
             if self._player_repo.has_unlocked(item.player_id, item.game_id, item.achievement_id):
                 item.status = "unlocked"
+
+        sentez_kayitlar: list = []
+        progress_keys = {
+            (
+                AchievementBase._normalize_id(p.achievement_id, "achievement_id"),
+                AchievementBase._normalize_id(p.player_id, "player_id"),
+                AchievementBase._normalize_id(p.game_id, "game_id"),
+            )
+            for p in self._game_repo.progress_records
+        }
+
+        for pid, games in self._player_repo.read_all().items():
+            for gid, ach_ids in games.items():
+                detaylar = self._player_repo.get_player_achievement_details(pid, game_id=gid)
+                for aid in ach_ids:
+                    mevcut = self._game_repo.get_by_id(aid, player_id=pid, game_id=gid)
+                    if mevcut is not None:
+                        mevcut.status = "unlocked"
+                        continue
+                    if (aid, pid, gid) in progress_keys:
+                        continue
+                    sablon = self._game_repo.get_by_id(aid, game_id=gid)
+                    if sablon is not None and isinstance(sablon, AchievementBase):
+                        sablon_veri = sablon.to_dict()
+                        sablon_veri["player_id"] = pid
+                        sablon_veri["status"] = "unlocked"
+                        klon = type(sablon).from_dict(sablon_veri)
+                        self._game_repo.add(klon)
+                        continue
+                    detay = detaylar.get(aid, {})
+                    puan = detay.get("points", 0)
+                    sentez_kayitlar.append(_PersistedUnlockRecord(aid, pid, gid, puan))
+        return sentez_kayitlar
 
     # Benzersiz 6 haneli ID ile yeni basarim tanimlar ve 1. JSON'a kaydeder
     def define_achievement(
@@ -187,7 +277,34 @@ class AchievementService:
             raise ValueError("Ayni basarim ikinci kez acilamaz.")
         if getattr(item, "status", None) == "revoked":
             raise ValueError("Geri alinmis basarim dogrudan acilamaz.")
-        if not item.evaluate_unlock_condition(progress_value):
+
+        # Koleksiyon ve seri basarimlarinda kismi ilerlemeyi de koruyup kaydet
+        kismi_guncellendi = False
+        if isinstance(item, CollectionAchievement) and isinstance(progress_value, list):
+            for oge in progress_value:
+                if isinstance(oge, str) and oge.strip() and item.add_collected_item(oge):
+                    kismi_guncellendi = True
+            kosul_saglandi = item.evaluate_unlock_condition(item.collected_items)
+        else:
+            onceki_seri = item.best_streak if isinstance(item, StreakAchievement) else None
+            kosul_saglandi = item.evaluate_unlock_condition(progress_value)
+            if isinstance(item, StreakAchievement) and item.best_streak != onceki_seri:
+                kismi_guncellendi = True
+            if (
+                kosul_saglandi
+                and isinstance(item, CollectionAchievement)
+                and isinstance(progress_value, int)
+            ):
+                for req in item.required_items:
+                    item.add_collected_item(req)
+
+        if not kosul_saglandi:
+            if kismi_guncellendi:
+                if item.status == "locked":
+                    item.mark_in_progress()
+                if klonlandi:
+                    self._game_repo.add(item)
+                self._game_repo.save_state()
             return False
         if klonlandi:
             self._game_repo.add(item)
@@ -239,8 +356,9 @@ class AchievementService:
         minutes = AchievementBase._require_int(duration_minutes, "duration_minutes", min_value=1)
         newly_unlocked: list[str] = []
 
-        if progress_records is not None:
-            for prog in progress_records:
+        hedef_progress = progress_records if progress_records is not None else self._game_repo.progress_records
+        if hedef_progress:
+            for prog in hedef_progress:
                 if not isinstance(prog, AchievementProgress):
                     raise TypeError("progress_records icindeki her oge AchievementProgress olmalidir.")
                 if prog.player_id != clean_pid or prog.game_id != clean_gid:
@@ -277,8 +395,11 @@ class AchievementService:
         self,
         game_id: str | int | None = None,
         extra_records: list | None = None,
+        include_players: list[str | int] | None = None,
     ) -> list[dict]:
-        return self._build_leaderboard(extra_records=extra_records).rankings(game_id=game_id)
+        return self._build_leaderboard(extra_records=extra_records).rankings(
+            game_id=game_id, include_players=include_players
+        )
 
     # Liderlik tablosundaki ilk N oyuncuyu dondurur
     def get_top_players(
@@ -286,15 +407,38 @@ class AchievementService:
         limit: int = 3,
         game_id: str | int | None = None,
         extra_records: list | None = None,
+        include_players: list[str | int] | None = None,
     ) -> list[dict]:
         return self._build_leaderboard(extra_records=extra_records).top_players(
-            limit=limit, game_id=game_id
+            limit=limit, game_id=game_id, include_players=include_players
         )
 
-    # Depodaki ve istege bagli ek kayitlardan liderlik tablosu nesnesi olusturur
+    # Depodaki, player_achievements.json'daki ve istege bagli ek kayitlardan liderlik tablosu olusturur
     def _build_leaderboard(self, extra_records: list | None = None) -> AchievementLeaderboard:
-        records = self._game_repo.get_all() + (list(extra_records) if extra_records else [])
-        return AchievementLeaderboard(records)
+        sentez_kayitlar = self._sync_from_player_repo()
+        birlesik: list = list(self._game_repo.get_all())
+        gorulen = {
+            (
+                AchievementBase._normalize_id(item.achievement_id, "achievement_id"),
+                AchievementBase._normalize_id(item.player_id, "player_id"),
+                AchievementBase._normalize_id(item.game_id, "game_id"),
+            )
+            for item in birlesik
+        }
+        ek_liste = list(self._game_repo.progress_records)
+        if extra_records:
+            ek_liste.extend(extra_records)
+        ek_liste.extend(sentez_kayitlar)
+        for item in ek_liste:
+            anahtar = (
+                AchievementBase._normalize_id(item.achievement_id, "achievement_id"),
+                AchievementBase._normalize_id(item.player_id, "player_id"),
+                AchievementBase._normalize_id(item.game_id, "game_id"),
+            )
+            if anahtar not in gorulen:
+                gorulen.add(anahtar)
+                birlesik.append(item)
+        return AchievementLeaderboard(birlesik)
 
     # Basarim nesnesinin kilidini acar ve varsa oyuncu kazanim deposuna puan/tur detaylariyla yazar
     @staticmethod

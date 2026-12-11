@@ -541,18 +541,17 @@ class CloudGamingTUI:
                     sifre = input("Şifre: ")
                     sifre2 = input("Şifre (tekrar): ")
                     yas = tamsayi_iste("Yaşınız", varsayilan=18)
-                    kisi = self.auth.register_player(nick, sifre, sifre2)
+                    kisi = self.auth.register_player(nick, sifre, sifre2, age=yas)
                     self.aktif_oyuncu = kisi
-                    self.aktif_oyuncu_yasi = max(0, yas)
-                    durum_mesaji(f"Kayıt başarılı! Hoş geldin {kisi.nick_name} (ID: {kisi.id})", "basari")
+                    self.aktif_oyuncu_yasi = kisi.age
+                    durum_mesaji(f"Kayıt başarılı! Hoş geldin {kisi.nick_name} (ID: {kisi.id}, Yaş: {kisi.age})", "basari")
                 elif secim == "2":
                     nick = input("Kullanıcı adı: ")
                     sifre = input("Şifre: ")
-                    yas = tamsayi_iste("Yaşınız", varsayilan=18)
                     kisi = self.auth.login_player(nick, sifre)
                     self.aktif_oyuncu = kisi
-                    self.aktif_oyuncu_yasi = max(0, yas)
-                    durum_mesaji(f"Giriş başarılı: {kisi.nick_name} (ID: {kisi.id})", "basari")
+                    self.aktif_oyuncu_yasi = kisi.age
+                    durum_mesaji(f"Giriş başarılı: {kisi.nick_name} (ID: {kisi.id}, Yaş: {kisi.age})", "basari")
                 elif secim == "3":
                     if self._aktif_oyuncu_gerekli():
                         tutar = ondalik_iste("Yüklenecek tutar (TL)")
@@ -1001,7 +1000,7 @@ class CloudGamingTUI:
                             if kayitlar:
                                 islem = input("\n[1] Aç  [2] Geri Al  [0] İptal: ").strip()
                                 if islem in ("1", "2"):
-                                    secim_id = input("Sıra no (#) veya Başarım ID: ").strip()
+                                    secim_id = input("Sıra no veya Başarım ID: ").strip()
                                     secilen_basarim = None
                                     if secim_id.isdigit() and 1 <= int(secim_id) <= len(kayitlar):
                                         secilen_basarim = kayitlar[int(secim_id) - 1]
@@ -1011,20 +1010,40 @@ class CloudGamingTUI:
                                     hedef_gid = secilen_basarim.game_id if secilen_basarim is not None else secilen_oyun.game_id
                                     if islem == "1":
                                         deger_raw = input("İlerleme değeri (sayı, gizli kod veya virgüllü öğeler): ").strip()
-                                        if "," in deger_raw:
+                                        if isinstance(secilen_basarim, SecretAchievement):
+                                            deger = deger_raw
+                                        elif isinstance(secilen_basarim, CollectionAchievement):
+                                            if deger_raw.isdigit():
+                                                deger = int(deger_raw)
+                                            else:
+                                                deger = [x.strip() for x in deger_raw.split(",") if x.strip()]
+                                        elif "," in deger_raw:
                                             deger = [x.strip() for x in deger_raw.split(",") if x.strip()]
                                         elif deger_raw.isdigit():
                                             deger = int(deger_raw)
                                         else:
                                             deger = deger_raw
                                         acildi = self.ach_service.unlock_achievement(aid, deger, player_id=self.aktif_oyuncu.id, game_id=hedef_gid)
-                                        durum_mesaji("Başarım açıldı ve player_achievements.json'a kaydedildi!" if acildi else "Koşul henüz sağlanmadı.", "basari" if acildi else "uyari")
+                                        durum_mesaji(
+                                            "Başarım açıldı ve player_achievements.json'a kaydedildi!"
+                                            if acildi
+                                            else "Koşul henüz tamamlanmadı (varsa kısmi ilerleme kaydedildi).",
+                                            "basari" if acildi else "uyari",
+                                        )
                                     elif islem == "2":
                                         geri = self.ach_service.revoke_achievement(aid, player_id=self.aktif_oyuncu.id, game_id=hedef_gid)
                                         durum_mesaji("Başarım geri alındı." if geri else "Başarım bulunamadı.", "basari" if geri else "uyari")
                 elif secim == "4":
                     if self._aktif_oyuncu_gerekli():
-                        print(f"\nMevcut Arkadaşlar: {self.social_service.get_friends(self.aktif_oyuncu.id)}")
+                        arkadas_idleri = self.social_service.get_friends(self.aktif_oyuncu.id)
+                        arkadas_gorunumu = []
+                        for fid in arkadas_idleri:
+                            try:
+                                fnick = self.auth.search_id(fid).nick_name
+                                arkadas_gorunumu.append(f"{fid} ({fnick})")
+                            except CloudGamingError:
+                                arkadas_gorunumu.append(fid)
+                        print(f"\nMevcut Arkadaşlar: {arkadas_gorunumu if arkadas_gorunumu else 'Henüz arkadaş yok'}")
                         alt = input("[1] Arkadaş Ekle  [2] Arkadaş Çıkar  [3] Sosyal Başarımları Senkronize Et: ").strip()
                         if alt == "1":
                             fid = input("Arkadaş Oyuncu ID: ").strip()
@@ -1045,12 +1064,30 @@ class CloudGamingTUI:
                             olay = self.social_service.share_achievement(aid, note=not_metni, player_id=self.aktif_oyuncu.id)
                             durum_mesaji("Sosyal akışta paylaşıldı." if olay else "Başarım bulunamadı.", "basari" if olay else "uyari")
                     akis = self.social_service.get_feed()
+                    akis_satirlari = []
+                    for e in akis:
+                        try:
+                            oyuncu_adi = f"{e['player_id']} ({self.auth.search_id(e['player_id']).nick_name})"
+                        except CloudGamingError:
+                            oyuncu_adi = e["player_id"]
+                        akis_satirlari.append([
+                            oyuncu_adi,
+                            e["game_id"],
+                            e["achievement_id"],
+                            e["action"],
+                            e.get("note", e.get("points", "")),
+                            e.get("shared_at", "-"),
+                        ])
                     tablo_yazdir(
-                        ["Oyuncu", "Oyun", "Başarım", "Eylem", "Detay"],
-                        [[e["player_id"], e["game_id"], e["achievement_id"], e["action"], e.get("note", e.get("points", ""))] for e in akis],
+                        ["Oyuncu", "Oyun", "Başarım", "Eylem", "Detay", "Tarih"],
+                        akis_satirlari,
                     )
                 elif secim == "6":
-                    siralama = self.ach_service.generate_leaderboard(extra_records=self.progress_records)
+                    kayitli_oyuncu_idleri = [p.id for p in self.auth.list_players()]
+                    siralama = self.ach_service.generate_leaderboard(
+                        extra_records=self.progress_records,
+                        include_players=kayitli_oyuncu_idleri,
+                    )
                     satirlar = []
                     for r in siralama:
                         try:

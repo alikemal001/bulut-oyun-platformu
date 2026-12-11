@@ -1979,6 +1979,312 @@
       ],
       "collected_items": [],
       "ach_type": "CollectionAchievement"
+    },
+    {
+      "achievement_id": "613002",
+      "player_id": "739421",
+      "game_id": "530114",
+      "points": 30,
+      "status": "unlocked",
+      "target_chapter": 4,
+      "ach_type": "StoryAchievement"
+    },
+    {
+      "achievement_id": "601002",
+      "player_id": "175347",
+      "game_id": "217479",
+      "points": 30,
+      "status": "unlocked",
+      "target_chapter": 5,
+      "ach_type": "StoryAchievement"
+    },
+    {
+      "achievement_id": "601007",
+      "player_id": "175347",
+      "game_id": "217479",
+      "points": 20,
+      "status": "unlocked",
+      "required_friends": 1,
+      "ach_type": "SocialAchievement"
+    },
+    {
+      "achievement_id": "602007",
+      "player_id": "175347",
+      "game_id": "310412",
+      "points": 20,
+      "status": "unlocked",
+      "required_friends": 1,
+      "ach_type": "SocialAchievement"
+    },
+    {
+      "achievement_id": "603007",
+      "player_id": "175347",
+      "game_id": "310528",
+      "points": 20,
+      "status": "unlocked",
+      "required_friends": 1,
+      "ach_type": "SocialAchievement"
+    },
+    {
+      "achievement_id": "604007",
+      "player_id": "175347",
+      "game_id": "310644",
+      "points": 20,
+      "status": "unlocked",
+      "required_friends": 1,
+      "ach_type": "SocialAchievement"
+    },
+    {
+      "achievement_id": "605007",
+      "player_id": "175347",
+      "game_id": "310751",
+      "points": 20,
+      "status": "unlocked",
+      "required_friends": 1,
+      "ach_type": "SocialAchievement"
+    },
+    {
+      "achievement_id": "606007",
+      "player_id": "175347",
+      "game_id": "310863",
+      "points": 20,
+      "status": "unlocked",
+      "required_friends": 1,
+      "ach_type": "SocialAchievement"
+    },
+    {
+      "achievement_id": "607007",
+      "player_id": "175347",
+      "game_id": "310975",
+      "points": 20,
+      "status": "unlocked",
+      "required_friends": 1,
+      "ach_type": "SocialAchievement"
+    },
+    {
+      "achievement_id": "612007",
+      "player_id": "175347",
+      "game_id": "420577",
+      "points": 20,
+      "status": "unlocked",
+      "required_friends": 1,
+      "ach_type": "SocialAchievement"
+    },
+    {
+      "achievement_id": "613007",
+      "player_id": "175347",
+      "game_id": "530114",
+      "points": 20,
+      "status": "unlocked",
+      "required_friends": 1,
+      "ach_type": "SocialAchievement"
+    },
+    {
+      "achievement_id": "614007",
+      "player_id": "175347",
+      "game_id": "530229",
+      "points": 20,
+      "status": "unlocked",
+      "required_friends": 1,
+      "ach_type": "SocialAchievement"
+    },
+    {
+      "achievement_id": "615007",
+      "player_id": "175347",
+      "game_id": "530346",
+      "points": 20,
+      "status": "unlocked",
+      "required_friends": 1,
+      "ach_type": "SocialAchievement"
+    },
+    {
+      "achievement_id": "601007",
+      "player_id": "739421",
+      "game_id": "217479",
+      "points": 20,
+      "status": "unlocked",
+      "required_friends": 1,
+      "ach_type": "SocialAchievement"
+    },
+    {
+      "achievement_id": "602007",
+      "player_id": "739421",
+      "game_id": "310412",
+      "points": 20,
+      "status": "unlocked",
+      "required_friends": 1,
+      "ach_type": "SocialAchievement"
+    },
+    {
+      "achievement_id": "603007",
+      "player_id": "739421",
+      "game_id": "310528",
+      "points": 20,
+      "status": "unlocked",
+      "required_friends": 1,
+      "ach_type": "SocialAchievement"
+    },
+    {
+      "achievement_id": "604007",
+      "player_id": "739421",
+      "game_id": "310644",
+      "points": 20,
+      "status": "unlocked",
+      "required_friends": 1,
+      "ach_type": "SocialAchievement"
+    },
+    {
+      "achievement_id": "605007",
+      "player_id": "739421",
+      "game_id": "310751",
+      "points": 20,
+      "status": "unlocked",
+      "required_friends": 1,
+      "ach_type": "SocialAchievement"
+    },
+    {
+      "achievement_id": "606007",
+      "player_id": "739421",
+      "game_id": "310863",
+      "points": 20,
+      "status": "unlocked",
+      "required_friends": 1,
+      "ach_type": "SocialAchievement"
+    },
+    {
+      "achievement_id": "607007",
+      "player_id": "739421",
+      "game_id": "310975",
+      "points": 20,
+      "status": "unlocked",
+      "required_friends": 1,
+      "ach_type": "SocialAchievement"
+    },
+    {
+      "achievement_id": "612007",
+      "player_id": "739421",
+      "game_id": "420577",
+      "points": 20,
+      "status": "unlocked",
+      "required_friends": 1,
+      "ach_type": "SocialAchievement"
+    },
+    {
+      "achievement_id": "613007",
+      "player_id": "739421",
+      "game_id": "530114",
+      "points": 20,
+      "status": "unlocked",
+      "required_friends": 1,
+      "ach_type": "SocialAchievement"
+    },
+    {
+      "achievement_id": "614007",
+      "player_id": "739421",
+      "game_id": "530229",
+      "points": 20,
+      "status": "unlocked",
+      "required_friends": 1,
+      "ach_type": "SocialAchievement"
+    },
+    {
+      "achievement_id": "615007",
+      "player_id": "739421",
+      "game_id": "530346",
+      "points": 20,
+      "status": "unlocked",
+      "required_friends": 1,
+      "ach_type": "SocialAchievement"
+    },
+    {
+      "achievement_id": "606005",
+      "player_id": "925002",
+      "game_id": "310863",
+      "points": 40,
+      "status": "unlocked",
+      "required_count": 80,
+      "ach_type": "SkillAchievement"
+    },
+    {
+      "achievement_id": "601001",
+      "player_id": "925002",
+      "game_id": "217479",
+      "points": 15,
+      "status": "unlocked",
+      "target_chapter": 1,
+      "ach_type": "StoryAchievement"
+    },
+    {
+      "achievement_id": "601002",
+      "player_id": "925002",
+      "game_id": "217479",
+      "points": 30,
+      "status": "unlocked",
+      "target_chapter": 5,
+      "ach_type": "StoryAchievement"
+    },
+    {
+      "achievement_id": "604001",
+      "player_id": "175347",
+      "game_id": "310644",
+      "points": 15,
+      "status": "unlocked",
+      "target_chapter": 1,
+      "ach_type": "StoryAchievement"
+    },
+    {
+      "achievement_id": "603001",
+      "player_id": "175347",
+      "game_id": "310528",
+      "points": 15,
+      "status": "unlocked",
+      "target_chapter": 1,
+      "ach_type": "StoryAchievement"
+    },
+    {
+      "achievement_id": "602001",
+      "player_id": "739421",
+      "game_id": "310412",
+      "points": 15,
+      "status": "unlocked",
+      "target_chapter": 1,
+      "ach_type": "StoryAchievement"
+    },
+    {
+      "achievement_id": "601012",
+      "player_id": "739421",
+      "game_id": "217479",
+      "points": 55,
+      "status": "revoked",
+      "required_items": [
+        "Mantis Blade",
+        "Sandevistan",
+        "Cyberdeck",
+        "Smart Rifle"
+      ],
+      "collected_items": [
+        "Mantis Blade",
+        "Sandevistan",
+        "Cyberdeck",
+        "Smart Rifle"
+      ],
+      "ach_type": "CollectionAchievement"
+    }
+  ],
+  "_progress": [
+    {
+      "achievement_id": "419248",
+      "player_id": "739421",
+      "game_id": "217479",
+      "target": 90,
+      "points": 28,
+      "current": 90,
+      "unlocked": true,
+      "unlocked_at": "2026-12-11T18:24:08.008861+00:00",
+      "history": [
+        80,
+        90
+      ]
     }
   ]
 }

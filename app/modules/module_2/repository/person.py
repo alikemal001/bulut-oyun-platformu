@@ -8,4 +8,5 @@ class Person:
     salt: str
     password_hash: str
     is_admin: bool = False
+    age: int = 18
 
