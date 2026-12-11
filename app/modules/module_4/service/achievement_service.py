@@ -152,7 +152,7 @@ class AchievementService:
             **kwargs,
         )
 
-    # Kosul saglandiginda basarimi acar ve 2. JSON'a kaydeder; ikinci kez acilmasini engeller
+    # Kosul saglandiginda basarimi acar ve 2. JSON'a kaydeder; baska oyuncunun onceden olusturdugu oyun basarimini da klonlayip acabilir
     def unlock_achievement(
         self,
         achievement_id: str,
@@ -163,6 +163,19 @@ class AchievementService:
         item = self._game_repo.get_by_id(
             achievement_id, player_id=player_id, game_id=game_id
         )
+        # Bu oyuncu icin ayri kayit yoksa oyuna tanimli ortak basarim sablonunu bulup bu oyuncu icin klonla
+        klonlandi = False
+        if item is None and player_id is not None:
+            sablon = self._game_repo.get_by_id(achievement_id, game_id=game_id)
+            if sablon is not None and isinstance(sablon, AchievementBase):
+                if self._player_repo.has_unlocked(player_id, sablon.game_id, sablon.achievement_id):
+                    raise ValueError("Ayni basarim ikinci kez acilamaz.")
+                sablon_veri = sablon.to_dict()
+                sablon_veri["player_id"] = AchievementBase._normalize_id(player_id, "player_id")
+                sablon_veri["status"] = "locked"
+                item = type(sablon).from_dict(sablon_veri)
+                klonlandi = True
+
         if item is None or not hasattr(item, "evaluate_unlock_condition"):
             return False
         if getattr(item, "status", None) == "unlocked" or self._player_repo.has_unlocked(
@@ -173,6 +186,8 @@ class AchievementService:
             raise ValueError("Geri alinmis basarim dogrudan acilamaz.")
         if not item.evaluate_unlock_condition(progress_value):
             return False
+        if klonlandi:
+            self._game_repo.add(item)
         self.apply_unlock_and_persist(item, self._player_repo)
         self._game_repo.save_state()
         return True
@@ -229,7 +244,18 @@ class AchievementService:
                     continue
                 if prog.add_progress(minutes):
                     if not self._player_repo.has_unlocked(clean_pid, clean_gid, prog.achievement_id):
-                        self._player_repo.record_unlocked(clean_pid, clean_gid, prog.achievement_id)
+                        self._player_repo.record_unlocked(
+                            clean_pid,
+                            clean_gid,
+                            prog.achievement_id,
+                            details={
+                                "achievement_id": prog.achievement_id,
+                                "ach_type": "AchievementProgress",
+                                "points": prog.get_awarded_points(),
+                                "target_minutes": prog.target,
+                                "status": "unlocked",
+                            },
+                        )
                     newly_unlocked.append(prog.achievement_id)
 
         if target_achievement_ids is not None:
@@ -267,7 +293,7 @@ class AchievementService:
         records = self._game_repo.get_all() + (list(extra_records) if extra_records else [])
         return AchievementLeaderboard(records)
 
-    # Basarim nesnesinin kilidini acar ve varsa oyuncu kazanim deposuna yazar
+    # Basarim nesnesinin kilidini acar ve varsa oyuncu kazanim deposuna puan/tur detaylariyla yazar
     @staticmethod
     def apply_unlock_and_persist(
         item,
@@ -280,6 +306,15 @@ class AchievementService:
         if player_repository is not None and not player_repository.has_unlocked(
             item.player_id, item.game_id, item.achievement_id
         ):
+            detay = {
+                "achievement_id": item.achievement_id,
+                "ach_type": item.__class__.__name__,
+                "points": AchievementLeaderboard._awarded_points(item),
+                "status": "unlocked",
+            }
             player_repository.record_unlocked(
-                item.player_id, item.game_id, item.achievement_id
+                item.player_id,
+                item.game_id,
+                item.achievement_id,
+                details=detay,
             )

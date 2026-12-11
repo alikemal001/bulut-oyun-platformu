@@ -1,5 +1,12 @@
 import os
+import sys
 import tempfile
+
+# Doğrudan dosya çalıştırıldığında proje kökünü import yoluna ekler
+PROJE_KOKU = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+if PROJE_KOKU not in sys.path:
+    sys.path.insert(0, PROJE_KOKU)
+
 from app.modules.module_1 import (
     GameCatalogService,
     GameNotPlayableError,
@@ -112,7 +119,7 @@ def demo_cross_module_integration(service: GameCatalogService, games: dict) -> N
     service.record_game_play(LD_id, 4)
     service.record_game_play(CS_id, 9)
     print(
-        f"Güncel oynanma sayıları -> {games['minecraft'].title}: {service.get_game(LD_id).play_count}, "
+        f"Güncel oynanma sayıları -> {games['Level Devil'].title}: {service.get_game(LD_id).play_count}, "
         f"{games['CS2'].title}: {service.get_game(CS_id).play_count}"
     )
 
@@ -121,8 +128,8 @@ def demo_cross_module_integration(service: GameCatalogService, games: dict) -> N
     except GameNotPlayableError as exc:
         print(f"Beklenen oynanabilirlik hatası yakalandı: {exc}")
 
-    print(f"Bölüm 6 geçerli mi ({games['minecraft'].title})?: {service.validate_story_chapter(LD_id, 6)}")
-    print(f"Bölüm 20 geçerli mi ({games['minecraft'].title})?: {service.validate_story_chapter(LD_id, 20)}")
+    print(f"Bölüm 6 geçerli mi ({games['Level Devil'].title})?: {service.validate_story_chapter(LD_id, 6)}")
+    print(f"Bölüm 250 geçerli mi ({games['Level Devil'].title})?: {service.validate_story_chapter(LD_id, 250)}")
     print(f"Ortak ID'den isim çekme ({CS_id}): {Repo.id_ile_isim_getir(CS_id)}")
 
 

@@ -5,29 +5,30 @@ import unittest
 from datetime import datetime, timedelta
 
 # Test dosyası doğrudan çalıştırıldığında proje kökünü import yoluna ekler
-PROJE_KOKU = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", ".."))
+PROJE_KOKU = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 if PROJE_KOKU not in sys.path:
     sys.path.insert(0, PROJE_KOKU)
 
-from app.modules.module_2.demo import kaynak_tuketimi_raporla, toplam_oturum_maliyeti_hesapla
-from app.modules.module_2.error import (
+from app.modules.module_2 import (
+    Authentication_System,
     BakiyeHatasi,
+    BillingService,
     CloudGamingError,
+    GameSessionBase,
     GecersizParametreHatasi,
+    HighQualitySession,
     KayitBulunamadiHatasi,
+    LowLatencySession,
     OturumDurumHatasi,
+    Person,
+    Server,
+    SessionRepository,
+    StandardSession,
     SunucuHatasi,
     YetkiHatasi,
 )
-from app.modules.module_2.repository import Authentication_System, Person, SessionRepository
-from app.modules.module_2.Servis import BillingService, Server
+from app.modules.module_2.demo import kaynak_tuketimi_raporla, toplam_oturum_maliyeti_hesapla
 from app.modules.module_2.session import game_session_base
-from app.modules.module_2.session.game_session_base import GameSessionBase
-from app.modules.module_2.session.sub_sessions import (
-    HighQualitySession,
-    LowLatencySession,
-    StandardSession,
-)
 
 
 # Tüm test sınıfları için izole geçici JSON ortamı ve temiz sunucu durumu sağlayan taban test sınıfı

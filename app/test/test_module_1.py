@@ -1,18 +1,27 @@
-from app.modules.module_1.integration import Module1Gateway
 import os
+import sys
 import tempfile
 import unittest
-from app.modules.module_1.base import GameBase
-from app.modules.module_1.exceptions import (
+
+# Test dosyası doğrudan çalıştırıldığında proje kökünü import yoluna ekler
+PROJE_KOKU = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+if PROJE_KOKU not in sys.path:
+    sys.path.insert(0, PROJE_KOKU)
+
+from app.modules.module_1 import (
     DuplicateGameError,
+    GameBase,
+    GameCatalogService,
     GameNotFoundError,
     GameNotPlayableError,
     GameValidationError,
     InvalidStatusTransitionError,
+    Module1Gateway,
+    MultiplayerGame,
+    Repo,
+    SinglePlayerGame,
+    VirtualRealityGame,
 )
-from app.modules.module_1.implementations import MultiplayerGame, SinglePlayerGame, VirtualRealityGame
-from app.modules.module_1.repository.repo import Repo
-from app.modules.module_1.service import GameCatalogService
 
 
 class TestGameModels(unittest.TestCase):

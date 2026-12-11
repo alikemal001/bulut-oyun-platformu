@@ -85,7 +85,7 @@ class SocialAchievementService:
         )
         return True
 
-    # Oyuncunun arkadas sayisina gore sosyal basarimlarini otomatik kontrol edip acar
+    # Oyuncunun arkadas sayisina gore kendi veya oyuna tanimli sosyal basarimlarini otomatik kontrol edip acar
     def sync_social_achievements(
         self, player_id: str | int, game_id: str | int | None = None
     ) -> list[str]:
@@ -97,15 +97,35 @@ class SocialAchievementService:
         )
         friend_count = len(self.get_friends(pid))
         unlocked_ids: list[str] = []
-        for item in self._repository.get_by_player(pid):
-            if clean_gid is not None and item.game_id != clean_gid:
-                continue
+        # Oncelikle oyuncunun mevcut kayitlarini, yoksa oyuna tanimli benzersiz sosyal sablonlari kontrol et
+        gorulen_sablonlar: dict[tuple[str, str], SocialAchievement] = {}
+        for item in self._repository.get_all():
             if not isinstance(item, SocialAchievement):
                 continue
+            if clean_gid is not None and item.game_id != clean_gid:
+                continue
+            anahtar = (item.game_id, item.achievement_id)
+            if item.player_id == pid or anahtar not in gorulen_sablonlar:
+                gorulen_sablonlar[anahtar] = item
+
+        for item in gorulen_sablonlar.values():
+            hedef = item
+            if hedef.player_id != pid:
+                if self._player_repository is not None and self._player_repository.has_unlocked(
+                    pid, hedef.game_id, hedef.achievement_id
+                ):
+                    continue
+                if not hedef.evaluate_unlock_condition(friend_count):
+                    continue
+                veri = hedef.to_dict()
+                veri["player_id"] = pid
+                veri["status"] = "locked"
+                hedef = SocialAchievement.from_dict(veri)
+                self._repository.add(hedef)
             if self.try_unlock(
-                item.achievement_id, friend_count, player_id=pid, game_id=item.game_id
+                hedef.achievement_id, friend_count, player_id=pid, game_id=hedef.game_id
             ):
-                unlocked_ids.append(item.achievement_id)
+                unlocked_ids.append(hedef.achievement_id)
         return unlocked_ids
 
     # Oyuncunun belirli bir basarimini sosyal akista paylasir

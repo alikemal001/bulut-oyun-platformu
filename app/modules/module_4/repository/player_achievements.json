@@ -1,7 +1,66 @@
 {
-  "175347": {
-    "217479": [
-      "598458"
-    ]
+  "usr_202": {
+    "game_space_ops": {
+      "852139": {
+        "achievement_id": "852139",
+        "ach_type": "SocialAchievement",
+        "points": 25,
+        "status": "unlocked",
+        "unlocked_at": "2026-12-11 19:17:55"
+      },
+      "638362": {
+        "achievement_id": "638362",
+        "ach_type": "EventAchievement",
+        "points": 45,
+        "status": "unlocked",
+        "unlocked_at": "2026-12-11 19:17:56"
+      }
+    }
+  },
+  "usr_101": {
+    "game_space_ops": {
+      "678160": {
+        "achievement_id": "678160",
+        "ach_type": "StoryAchievement",
+        "points": 20,
+        "status": "unlocked",
+        "unlocked_at": "2026-12-11 19:17:56"
+      },
+      "196260": {
+        "achievement_id": "196260",
+        "ach_type": "SecretAchievement",
+        "points": 50,
+        "status": "unlocked",
+        "unlocked_at": "2026-12-11 19:17:56"
+      },
+      "999001": {
+        "achievement_id": "999001",
+        "ach_type": "AchievementProgress",
+        "points": 15,
+        "target_minutes": 30,
+        "status": "unlocked",
+        "unlocked_at": "2026-12-11 19:17:56"
+      }
+    },
+    "game_fantasy": {
+      "586877": {
+        "achievement_id": "586877",
+        "ach_type": "CollectionAchievement",
+        "points": 40,
+        "status": "unlocked",
+        "unlocked_at": "2026-12-11 19:17:56"
+      }
+    }
+  },
+  "usr_303": {
+    "game_space_ops": {
+      "631454": {
+        "achievement_id": "631454",
+        "ach_type": "StreakAchievement",
+        "points": 45,
+        "status": "unlocked",
+        "unlocked_at": "2026-12-11 19:17:56"
+      }
+    }
   }
 }

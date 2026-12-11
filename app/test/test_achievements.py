@@ -7,25 +7,30 @@ from datetime import datetime
 from io import StringIO
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+# Test dosyası doğrudan çalıştırıldığında proje kökünü import yoluna ekler
+PROJE_KOKU = str(Path(__file__).resolve().parents[2])
+if PROJE_KOKU not in sys.path:
+    sys.path.insert(0, PROJE_KOKU)
 
-from app.modules.module_4.demo import run_demo
 from app.main import run_integration
-from app.modules.module_4.models.achievement import (
+from app.modules.module_4 import (
+    AchievementBase,
+    AchievementLeaderboard,
+    AchievementProgress,
+    AchievementRepository,
+    AchievementService,
     CollectionAchievement,
     EventAchievement,
+    JsonRepositoryBase,
+    PlayerAchievementRepository,
     SecretAchievement,
     SkillAchievement,
     SocialAchievement,
+    SocialAchievementService,
     StoryAchievement,
     StreakAchievement,
 )
-from app.modules.module_4.models.base import AchievementBase
-from app.modules.module_4.models.progress import AchievementProgress
-from app.modules.module_4.repository.game_repository import AchievementRepository, JsonRepositoryBase
-from app.modules.module_4.repository.player_repository import PlayerAchievementRepository
-from app.modules.module_4.service.achievement_service import AchievementLeaderboard, AchievementService
-from app.modules.module_4.service.social_service import SocialAchievementService
+from app.modules.module_4.demo import run_demo
 
 
 # Duck-typing ve sinir durum testleri icin minimum basarim taklit sinifi

@@ -8,37 +8,37 @@ PROJE_KOKU = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if PROJE_KOKU not in sys.path:
     sys.path.insert(0, PROJE_KOKU)
 
-from app.modules.module_1 import (
-    GameCatalogService,
-    Module1Gateway,
-    Repo,
-)
-from app.modules.module_1.exceptions import CatalogError
-from app.modules.module_2.demo import kaynak_tuketimi_raporla, toplam_oturum_maliyeti_hesapla
-from app.modules.module_2.error import BakiyeHatasi, CloudGamingError, OturumDurumHatasi
-from app.modules.module_2.repository import Authentication_System, SessionRepository
-from app.modules.module_2.Servis import BillingService, Server
-from app.modules.module_2.session import game_session_base
-from app.modules.module_2.session.game_session_base import GameSessionBase
-from app.modules.module_2.session.sub_sessions import (
-    HighQualitySession,
-    LowLatencySession,
-    StandardSession,
-)
-from app.modules.module_4.models.achievement import (
+from app.modules import (
+    AchievementProgress,
+    AchievementRepository,
+    AchievementService,
+    Authentication_System,
+    BakiyeHatasi,
+    BillingService,
+    CatalogError,
+    CloudGamingError,
     CollectionAchievement,
     EventAchievement,
+    GameCatalogService,
+    GameSessionBase,
+    HighQualitySession,
+    LowLatencySession,
+    Module1Gateway,
+    OturumDurumHatasi,
+    PlayerAchievementRepository,
+    Repo,
     SecretAchievement,
+    Server,
+    SessionRepository,
     SkillAchievement,
     SocialAchievement,
+    SocialAchievementService,
+    StandardSession,
     StoryAchievement,
     StreakAchievement,
+    game_session_base,
 )
-from app.modules.module_4.models.progress import AchievementProgress
-from app.modules.module_4.repository.game_repository import AchievementRepository
-from app.modules.module_4.repository.player_repository import PlayerAchievementRepository
-from app.modules.module_4.service.achievement_service import AchievementService
-from app.modules.module_4.service.social_service import SocialAchievementService
+from app.modules.module_2.demo import kaynak_tuketimi_raporla, toplam_oturum_maliyeti_hesapla
 
 # Windows konsolunda ANSI renk kodlarını etkinleştirir
 if os.name == "nt":
@@ -826,12 +826,36 @@ class CloudGamingTUI:
                             durum_mesaji(f"Süre hedefi eklendi (ID: {prog.achievement_id}, Oyun: {secilen_oyun.title}, Hedef: {hedef_dk} dk)", "basari")
                 elif secim == "3":
                     if self._aktif_oyuncu_gerekli():
-                        kayitlar = self.ach_repo.get_by_player(self.aktif_oyuncu.id)
+                        pid_str = str(self.aktif_oyuncu.id)
+                        # Tum oyun basarimlarini (oyun_id, basarim_id) bazinda tekillestir; once oyuncunun kendi kaydini tercih et
+                        benzersiz: dict[tuple[str, str], object] = {}
+                        for a in self.ach_repo.get_all():
+                            anahtar = (a.game_id, a.achievement_id)
+                            if a.player_id == pid_str or anahtar not in benzersiz:
+                                benzersiz[anahtar] = a
+                        kayitlar = list(benzersiz.values())
+
+                        satirlar = []
+                        for idx, a in enumerate(kayitlar, start=1):
+                            oyun = self.catalog_service.find_game(a.game_id)
+                            oyun_adi = oyun.title if oyun is not None else a.game_id
+                            if a.player_id == pid_str:
+                                kisisel_durum = a.status
+                                ozet = a.get_summary()
+                            else:
+                                acik_mi = self.player_ach_repo.has_unlocked(pid_str, a.game_id, a.achievement_id)
+                                kisisel_durum = "unlocked" if acik_mi else "locked"
+                                if isinstance(a, SecretAchievement) and not acik_mi:
+                                    ozet = "[Secret] Gizli Basarim - locked"
+                                else:
+                                    ozet = a.get_summary().rsplit(a.status, 1)[0] + kisisel_durum
+                            satirlar.append([idx, a.achievement_id, oyun_adi, ozet, a.points, kisisel_durum])
+
                         tablo_yazdir(
-                            ["Başarım ID", "Oyun ID", "Özet", "Puan"],
-                            [[a.achievement_id, a.game_id, a.get_summary(), a.points] for a in kayitlar],
+                            ["#", "Başarım ID", "Oyun", "Özet", "Puan", "Durumunuz"],
+                            satirlar,
                         )
-                        oyuncu_hedefleri = [p for p in self.progress_records if p.player_id == str(self.aktif_oyuncu.id)]
+                        oyuncu_hedefleri = [p for p in self.progress_records if p.player_id == pid_str]
                         if oyuncu_hedefleri:
                             print(f"\n{KALIN}Süre Bazlı İlerleme Hedefleriniz:{SIFIRLA}")
                             tablo_yazdir(
@@ -844,7 +868,14 @@ class CloudGamingTUI:
                         if kayitlar:
                             islem = input("\n[1] Aç  [2] Geri Al  [0] İptal: ").strip()
                             if islem in ("1", "2"):
-                                aid = input("Başarım ID: ").strip()
+                                secim_id = input("Sıra no (#) veya Başarım ID: ").strip()
+                                secilen_basarim = None
+                                if secim_id.isdigit() and 1 <= int(secim_id) <= len(kayitlar):
+                                    secilen_basarim = kayitlar[int(secim_id) - 1]
+                                    aid = secilen_basarim.achievement_id
+                                else:
+                                    aid = secim_id
+                                hedef_gid = secilen_basarim.game_id if secilen_basarim is not None else None
                                 if islem == "1":
                                     deger_raw = input("İlerleme değeri (sayı, gizli kod veya virgüllü öğeler): ").strip()
                                     if "," in deger_raw:
@@ -853,10 +884,10 @@ class CloudGamingTUI:
                                         deger = int(deger_raw)
                                     else:
                                         deger = deger_raw
-                                    acildi = self.ach_service.unlock_achievement(aid, deger, player_id=self.aktif_oyuncu.id)
-                                    durum_mesaji("Başarım açıldı!" if acildi else "Koşul henüz sağlanmadı.", "basari" if acildi else "uyari")
+                                    acildi = self.ach_service.unlock_achievement(aid, deger, player_id=self.aktif_oyuncu.id, game_id=hedef_gid)
+                                    durum_mesaji("Başarım açıldı ve player_achievements.json'a kaydedildi!" if acildi else "Koşul henüz sağlanmadı.", "basari" if acildi else "uyari")
                                 elif islem == "2":
-                                    geri = self.ach_service.revoke_achievement(aid, player_id=self.aktif_oyuncu.id)
+                                    geri = self.ach_service.revoke_achievement(aid, player_id=self.aktif_oyuncu.id, game_id=hedef_gid)
                                     durum_mesaji("Başarım geri alındı." if geri else "Başarım bulunamadı.", "basari" if geri else "uyari")
                 elif secim == "4":
                     if self._aktif_oyuncu_gerekli():

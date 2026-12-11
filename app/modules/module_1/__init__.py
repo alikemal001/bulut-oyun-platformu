@@ -1,5 +1,6 @@
 from .base import GameBase
 from .exceptions import (
+    CatalogError,
     DuplicateGameError,
     GameNotFoundError,
     GameNotPlayableError,
@@ -7,7 +8,7 @@ from .exceptions import (
     InvalidStatusTransitionError,
 )
 from .implementations import MultiplayerGame, SinglePlayerGame, VirtualRealityGame
-from .repository.repo import Repo
+from .repository import Repo
 from .service import GameCatalogService
 from .integration import Module1Gateway
 
@@ -18,6 +19,7 @@ __all__ = [
     "VirtualRealityGame",
     "Repo",
     "GameCatalogService",
+    "CatalogError",
     "GameValidationError",
     "GameNotFoundError",
     "DuplicateGameError",

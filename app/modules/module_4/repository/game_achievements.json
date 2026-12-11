@@ -1,15 +1,98 @@
 {
-  "217479": [
-    "598458"
+  "game_space_ops": [
+    "678160",
+    "455792",
+    "196260",
+    "852139",
+    "638362",
+    "631454"
+  ],
+  "game_fantasy": [
+    "586877",
+    "178121"
   ],
   "_records": [
     {
-      "achievement_id": "598458",
-      "player_id": "175347",
-      "game_id": "217479",
+      "achievement_id": "678160",
+      "player_id": "usr_101",
+      "game_id": "game_space_ops",
+      "points": 20,
+      "status": "unlocked",
+      "target_chapter": 1,
+      "ach_type": "StoryAchievement"
+    },
+    {
+      "achievement_id": "455792",
+      "player_id": "usr_101",
+      "game_id": "game_space_ops",
+      "points": 35,
+      "status": "locked",
+      "required_count": 10,
+      "ach_type": "SkillAchievement"
+    },
+    {
+      "achievement_id": "196260",
+      "player_id": "usr_101",
+      "game_id": "game_space_ops",
+      "points": 50,
+      "status": "unlocked",
+      "secret_code": "NEBULA-7",
+      "title": "Gizli Galaksi",
+      "ach_type": "SecretAchievement"
+    },
+    {
+      "achievement_id": "586877",
+      "player_id": "usr_101",
+      "game_id": "game_fantasy",
+      "points": 40,
+      "status": "unlocked",
+      "required_items": [
+        "core",
+        "blade"
+      ],
+      "collected_items": [
+        "core",
+        "blade"
+      ],
+      "ach_type": "CollectionAchievement"
+    },
+    {
+      "achievement_id": "852139",
+      "player_id": "usr_202",
+      "game_id": "game_space_ops",
       "points": 25,
       "status": "unlocked",
-      "target_chapter": 10,
+      "required_friends": 1,
+      "ach_type": "SocialAchievement"
+    },
+    {
+      "achievement_id": "638362",
+      "player_id": "usr_202",
+      "game_id": "game_space_ops",
+      "points": 30,
+      "status": "unlocked",
+      "event_code": "W26",
+      "required_score": 200,
+      "bonus_multiplier": 1.5,
+      "ach_type": "EventAchievement"
+    },
+    {
+      "achievement_id": "631454",
+      "player_id": "usr_303",
+      "game_id": "game_space_ops",
+      "points": 45,
+      "status": "unlocked",
+      "target_streak": 3,
+      "best_streak": 3,
+      "ach_type": "StreakAchievement"
+    },
+    {
+      "achievement_id": "178121",
+      "player_id": "usr_404",
+      "game_id": "game_fantasy",
+      "points": 15,
+      "status": "revoked",
+      "target_chapter": 2,
       "ach_type": "StoryAchievement"
     }
   ]
