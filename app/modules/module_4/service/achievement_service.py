@@ -215,11 +215,17 @@ class AchievementService:
                         continue
                     if (aid, pid, gid) in progress_keys:
                         continue
-                    sablon = self._game_repo.get_by_id(aid, game_id=gid)
+                    sablon = self._game_repo.get_by_id(
+                        aid, player_id="system", game_id=gid
+                    ) or self._game_repo.get_by_id(aid, game_id=gid)
                     if sablon is not None and isinstance(sablon, AchievementBase):
                         sablon_veri = sablon.to_dict()
                         sablon_veri["player_id"] = pid
                         sablon_veri["status"] = "unlocked"
+                        if "collected_items" in sablon_veri:
+                            sablon_veri["collected_items"] = list(sablon_veri.get("required_items", []))
+                        if "best_streak" in sablon_veri:
+                            sablon_veri["best_streak"] = sablon_veri.get("target_streak", 0)
                         klon = type(sablon).from_dict(sablon_veri)
                         self._game_repo.add(klon)
                         continue
@@ -259,13 +265,19 @@ class AchievementService:
         # Bu oyuncu icin ayri kayit yoksa oyuna tanimli ortak basarim sablonunu bulup bu oyuncu icin klonla
         klonlandi = False
         if item is None and player_id is not None:
-            sablon = self._game_repo.get_by_id(achievement_id, game_id=game_id)
+            sablon = self._game_repo.get_by_id(
+                achievement_id, player_id="system", game_id=game_id
+            ) or self._game_repo.get_by_id(achievement_id, game_id=game_id)
             if sablon is not None and isinstance(sablon, AchievementBase):
                 if self._player_repo.has_unlocked(player_id, sablon.game_id, sablon.achievement_id):
                     raise ValueError("Ayni basarim ikinci kez acilamaz.")
                 sablon_veri = sablon.to_dict()
                 sablon_veri["player_id"] = AchievementBase._normalize_id(player_id, "player_id")
                 sablon_veri["status"] = "locked"
+                if "collected_items" in sablon_veri:
+                    sablon_veri["collected_items"] = []
+                if "best_streak" in sablon_veri:
+                    sablon_veri["best_streak"] = 0
                 item = type(sablon).from_dict(sablon_veri)
                 klonlandi = True
 
@@ -412,6 +424,14 @@ class AchievementService:
         return self._build_leaderboard(extra_records=extra_records).top_players(
             limit=limit, game_id=game_id, include_players=include_players
         )
+
+    # Belirli bir oyun icin toplam basarim ve puan istatistiklerini dondurur
+    def get_game_stats(
+        self,
+        game_id: str | int,
+        extra_records: list | None = None,
+    ) -> dict:
+        return self._build_leaderboard(extra_records=extra_records).game_stats(game_id)
 
     # Depodaki, player_achievements.json'daki ve istege bagli ek kayitlardan liderlik tablosu olusturur
     def _build_leaderboard(self, extra_records: list | None = None) -> AchievementLeaderboard:

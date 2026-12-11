@@ -121,7 +121,7 @@ class SocialAchievementService:
         )
         friend_count = len(self.get_friends(pid))
         unlocked_ids: list[str] = []
-        # Oncelikle oyuncunun mevcut kayitlarini, yoksa oyuna tanimli benzersiz sosyal sablonlari kontrol et
+        # Oncelikle oyuncunun kendi kaydini, yoksa system sablonunu, yoksa ilk kaydi tercih et
         gorulen_sablonlar: dict[tuple[str, str], SocialAchievement] = {}
         for item in self._repository.get_all():
             if not isinstance(item, SocialAchievement):
@@ -129,7 +129,10 @@ class SocialAchievementService:
             if clean_gid is not None and item.game_id != clean_gid:
                 continue
             anahtar = (item.game_id, item.achievement_id)
-            if item.player_id == pid or anahtar not in gorulen_sablonlar:
+            mevcut = gorulen_sablonlar.get(anahtar)
+            if item.player_id == pid or mevcut is None:
+                gorulen_sablonlar[anahtar] = item
+            elif mevcut.player_id != pid and item.player_id == "system":
                 gorulen_sablonlar[anahtar] = item
 
         for item in gorulen_sablonlar.values():
@@ -159,22 +162,23 @@ class SocialAchievementService:
         note: str = "",
         player_id: str | int | None = None,
         game_id: str | int | None = None,
+        only_unlocked: bool = False,
     ) -> dict | None:
         item = self._repository.get_by_id(
             achievement_id, player_id=player_id, game_id=game_id
         )
+        clean_aid = AchievementBase._normalize_id(achievement_id, "achievement_id")
+        clean_pid = (
+            AchievementBase._normalize_id(player_id, "player_id")
+            if player_id is not None
+            else None
+        )
+        clean_gid = (
+            AchievementBase._normalize_id(game_id, "game_id")
+            if game_id is not None
+            else None
+        )
         if item is None:
-            clean_aid = AchievementBase._normalize_id(achievement_id, "achievement_id")
-            clean_pid = (
-                AchievementBase._normalize_id(player_id, "player_id")
-                if player_id is not None
-                else None
-            )
-            clean_gid = (
-                AchievementBase._normalize_id(game_id, "game_id")
-                if game_id is not None
-                else None
-            )
             for prog in self._repository.progress_records:
                 if prog.achievement_id != clean_aid:
                     continue
@@ -184,8 +188,26 @@ class SocialAchievementService:
                     continue
                 item = prog
                 break
+        if item is None and clean_pid is not None and self._player_repository is not None:
+            oyuncu_oyunlari = self._player_repository.get_player_achievements(clean_pid)
+            for gid, ach_ids in oyuncu_oyunlari.items():
+                if clean_gid is not None and gid != clean_gid:
+                    continue
+                if clean_aid in ach_ids:
+                    from app.modules.module_4.service.achievement_service import _PersistedUnlockRecord
+
+                    detaylar = self._player_repository.get_player_achievement_details(
+                        clean_pid, game_id=gid
+                    )
+                    puan = detaylar.get(clean_aid, {}).get("points", 0)
+                    item = _PersistedUnlockRecord(clean_aid, clean_pid, gid, puan)
+                    break
         if item is None:
+            if only_unlocked and self._repository.get_by_id(clean_aid, game_id=clean_gid) is not None:
+                raise ValueError("Yalnızca kilidi açılmış başarımlar sosyal akışta paylaşılabilir.")
             return None
+        if only_unlocked and not AchievementLeaderboard._is_unlocked(item):
+            raise ValueError("Yalnızca kilidi açılmış başarımlar sosyal akışta paylaşılabilir.")
         clean_note = note.strip() if isinstance(note, str) else ""
         return self._append_feed_event(item, action="shared", note=clean_note)
 

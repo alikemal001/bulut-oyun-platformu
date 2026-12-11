@@ -722,6 +722,52 @@ class TestPuanToplamaServisVeEntegrasyon(unittest.TestCase):
             self.assertEqual(feed[0]["note"], "Ilk bolum tamam!")
             self.assertEqual(len(social2.get_player_feed("739421")), 1)
 
+    # Klonlanan koleksiyon/seri basarimlarinda ilerleme sizmamasini, only_unlocked paylasimini ve get_game_stats'i test eder
+    def test_klon_izolasyonu_sadece_acik_paylasim_ve_oyun_istatistikleri(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            g_path = Path(tmp_dir) / "game_achievements.json"
+            p_path = Path(tmp_dir) / "player_achievements.json"
+            s_path = Path(tmp_dir) / "shared_achievements.json"
+
+            g_repo = AchievementRepository(json_path=g_path, persist=True)
+            p_repo = PlayerAchievementRepository(json_path=p_path, persist=True)
+            svc = AchievementService(g_repo, p_repo)
+            social = SocialAchievementService(g_repo, player_repository=p_repo, feed_json_path=s_path)
+
+            # Oyuncu 1 koleksiyon ve seri basarimi tanimlayip ilerleme kaydeder
+            co = svc.define_achievement(CollectionAchievement, "p1", "g1", 50, required_items=["A", "B", "C"])
+            sr = svc.define_achievement(StreakAchievement, "p1", "g1", 40, target_streak=5)
+            self.assertFalse(svc.unlock_achievement(co.achievement_id, ["A", "B"], player_id="p1", game_id="g1"))
+            self.assertFalse(svc.unlock_achievement(sr.achievement_id, 4, player_id="p1", game_id="g1"))
+
+            # Oyuncu 2 ayni basarimlari klonlarken p1'in ilerlemesi sizmamali
+            self.assertFalse(svc.unlock_achievement(co.achievement_id, ["C"], player_id="p2", game_id="g1"))
+            p2_co = g_repo.get_by_id(co.achievement_id, player_id="p2", game_id="g1")
+            self.assertIsNotNone(p2_co)
+            self.assertEqual(p2_co.collected_items, ["C"])
+            self.assertEqual(p2_co.missing_count(), 2)
+
+            self.assertFalse(svc.unlock_achievement(sr.achievement_id, 2, player_id="p2", game_id="g1"))
+            p2_sr = g_repo.get_by_id(sr.achievement_id, player_id="p2", game_id="g1")
+            self.assertIsNotNone(p2_sr)
+            self.assertEqual(p2_sr.best_streak, 2)
+
+            # only_unlocked=True iken kilitli veya in_progress basarim paylasilamamali
+            with self.assertRaises(ValueError):
+                social.share_achievement(co.achievement_id, note="Kilitli", player_id="p1", only_unlocked=True)
+
+            # Acildiktan sonra only_unlocked=True ile paylasilabilmeli
+            self.assertTrue(svc.unlock_achievement(co.achievement_id, ["C"], player_id="p1", game_id="g1"))
+            olay = social.share_achievement(co.achievement_id, note="Acildi!", player_id="p1", only_unlocked=True)
+            self.assertIsNotNone(olay)
+            self.assertEqual(olay["note"], "Acildi!")
+
+            # get_game_stats oyun bazli dogru istatistik dondurmeli
+            stats = svc.get_game_stats("g1")
+            self.assertEqual(stats["game_id"], "g1")
+            self.assertEqual(stats["unlocked_records"], 1)
+            self.assertEqual(stats["total_points"], 50)
+
 
 if __name__ == "__main__":
     unittest.main()
