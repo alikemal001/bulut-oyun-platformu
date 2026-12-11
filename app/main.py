@@ -337,10 +337,61 @@ class CloudGamingTUI:
 
         self.aktif_oyuncu = None
         self.aktif_oyuncu_yasi = 18
+        # Sunucu doluluk ve kuyruk simülasyonu için eklenen sanal bot oyuncu ID'leri
+        self._simule_botlar: dict[str, list[int]] = {}
+        self._sonraki_bot_id = 900001
 
         if baslangic_sunuculari and not Server.aktif_sunucular:
             for bolge, kapasite, baz_ping in baslangic_sunuculari:
                 Server(bolge, kapasite=kapasite, baz_ping=baz_ping)
+
+    # Seçilen sunucunun boş koltuklarını ve isteğe bağlı kuyruk yuvalarını simüle botlarla doldurur
+    def _sunucu_doldur(self, sunucu: Server, ek_kuyruk: int = 0) -> tuple[int, int]:
+        if ek_kuyruk < 0:
+            raise ValueError("Kuyruğa eklenecek bot sayısı negatif olamaz.")
+        bos_koltuk = max(0, sunucu.kapasite - len(sunucu.aktif_oyuncular))
+        toplam_eklenecek = bos_koltuk + ek_kuyruk
+        aktif_eklenen = 0
+        kuyruga_eklenen = 0
+        bot_listesi = self._simule_botlar.setdefault(sunucu.bolge, [])
+        for _ in range(toplam_eklenecek):
+            bot_id = self._sonraki_bot_id
+            self._sonraki_bot_id += 1
+            durum = sunucu.oturum_baslat(bot_id)
+            bot_listesi.append(bot_id)
+            if durum == "running":
+                aktif_eklenen += 1
+            else:
+                kuyruga_eklenen += 1
+        return aktif_eklenen, kuyruga_eklenen
+
+    # Sunucudaki simüle botlardan belirtilen adedini çıkarıp kuyruktaki oyuncuların ilerlemesini tetikler
+    def _kuyruk_ilerlet(self, sunucu: Server, adet: int = 1) -> int:
+        if adet <= 0:
+            raise ValueError("Çıkarılacak simüle oyuncu sayısı en az 1 olmalıdır.")
+        bot_listesi = self._simule_botlar.get(sunucu.bolge, [])
+        cikarilan = 0
+        for _ in range(adet):
+            hedef_bot = next((bid for bid in bot_listesi if bid in sunucu.aktif_oyuncular), None)
+            if hedef_bot is None:
+                break
+            sunucu.finish(hedef_bot)
+            bot_listesi.remove(hedef_bot)
+            cikarilan += 1
+        return cikarilan
+
+    # Belirtilen sunucudaki tüm simüle bot oyuncularını temizler
+    def _simule_botlari_temizle(self, sunucu: Server) -> int:
+        bot_listesi = list(self._simule_botlar.get(sunucu.bolge, []))
+        temizlenen = 0
+        for bot_id in bot_listesi:
+            try:
+                sunucu.finish(bot_id)
+                temizlenen += 1
+            except CloudGamingError:
+                pass
+        self._simule_botlar[sunucu.bolge] = []
+        return temizlenen
 
     # Üst durum çubuğunu aktif oyuncu, katalog, sunucu ve gelir bilgileriyle çizer
     def ust_bilgi_ciz(self) -> None:
@@ -631,9 +682,9 @@ class CloudGamingTUI:
         while True:
             self.ust_bilgi_ciz()
             print(f"{KALIN}{MAVI}  ▶ SUNUCU VE OTURUM YÖNETİMİ (MODÜL 2 ↔ MODÜL 1 & 4){SIFIRLA}\n")
-            print(f"  [1] Sunucuları Listele / Yeni Sunucu Ekle {MOR}[ADMIN]{SIFIRLA}")
+            print(f"  [1] Sunucular / Yeni Sunucu {MOR}[ADMIN]{SIFIRLA} / Dolu Sunucu & Kuyruk Simülasyonu")
             print("  [2] Yeni Oyun Oturumu Başlat (Aramalı Oyun Seçimi + Cüzdan Kontrollü)")
-            print("  [3] Aktif Oturum Yönetimi (Duraklat / Devam / Bitrate / +Süre / Bitir)")
+            print("  [3] Aktif Oturum Yönetimi (Duraklat / Devam / Bitrate / +Süre / Kuyruk / Bitir)")
             print("  [4] Canlı Oturumları Filtrele ve Raporla")
             print("  [5] Geçmiş Oturumlar, Gelir Raporu ve Kayıt Silme")
             print("  [0] Ana Menüye Dön")
@@ -644,12 +695,14 @@ class CloudGamingTUI:
                 if secim == "1":
                     sunucular = Server.sunucu_listele()
                     tablo_yazdir(
-                        ["Bölge", "Aktif", "Kapasite", "Doluluk", "Anlık Ping", "Kalite"],
+                        ["Bölge", "Aktif", "Kapasite", "Normal Kuyruk", "Öncelikli Kuyruk", "Doluluk", "Anlık Ping", "Kalite"],
                         [
                             [
                                 s.bolge,
                                 len(s.aktif_oyuncular),
                                 s.kapasite,
+                                len(s.normal_kuyruk),
+                                len(s.oncelikli_kuyruk),
                                 f"%{round(s.doluluk_orani * 100, 1)}",
                                 f"{s.anlik_ping} ms",
                                 Server.ping_kalite_sinifi(s.anlik_ping),
@@ -657,13 +710,51 @@ class CloudGamingTUI:
                             for s in sunucular
                         ],
                     )
-                    if input("\nYeni sunucu eklemek ister misiniz? (e/h): ").strip().lower() == "e":
+                    print(f"\n  [1] Yeni Sunucu Ekle {MOR}[ADMIN]{SIFIRLA}")
+                    print("  [2] Sunucuyu Doldur (Kuyrukta Bekleme Simülasyonu)")
+                    print("  [3] Kuyruğu İlerlet (Simüle Oyuncu Çıkar / Koltuk Boşalt)")
+                    print("  [4] Simüle Botları Temizle")
+                    print("  [0] Geri")
+                    alt = input("İşlem: ").strip()
+                    if alt == "1":
                         if self._admin_yetki_gerekli():
                             bolge = input("Bölge kodu (örn. US, DE): ")
                             kap = tamsayi_iste("Kapasite", varsayilan=100)
                             ping = tamsayi_iste("Baz ping (ms)", varsayilan=15)
                             yeni_s = Server(bolge, kapasite=kap, baz_ping=ping)
                             durum_mesaji(f"Sunucu eklendi: {yeni_s.bolge}", "basari")
+                    elif alt == "2":
+                        bolge = input("Doldurulacak sunucu bölgesi (örn. TR): ").strip()
+                        hedef_s = Server.sunucu_sec(bolge)
+                        ek_kuyruk = tamsayi_iste("Kuyruğa eklenecek ekstra bekleyen oyuncu sayısı", varsayilan=2)
+                        aktif_ek, kuyruk_ek = self._sunucu_doldur(hedef_s, ek_kuyruk=ek_kuyruk)
+                        durum_mesaji(
+                            f"{hedef_s.bolge} sunucusu %100 dolduruldu (+{aktif_ek} aktif, +{kuyruk_ek} kuyrukta). "
+                            f"Artık bu sunucuda oturum açanlar bekleme kuyruğuna ('queued') alınır!",
+                            "basari",
+                        )
+                    elif alt == "3":
+                        bolge = input("Kuyruğu ilerletilecek sunucu bölgesi (örn. TR): ").strip()
+                        hedef_s = Server.sunucu_sec(bolge)
+                        adet = tamsayi_iste("Çıkarılacak aktif simüle oyuncu sayısı", varsayilan=1)
+                        cikarilan = self._kuyruk_ilerlet(hedef_s, adet=adet)
+                        if cikarilan > 0:
+                            durum_mesaji(
+                                f"{hedef_s.bolge} sunucusundan {cikarilan} simüle oyuncu çıktı; kuyruk ilerletildi "
+                                f"(Kalan kuyruk: {len(hedef_s.normal_kuyruk) + len(hedef_s.oncelikli_kuyruk)}).",
+                                "basari",
+                            )
+                        else:
+                            durum_mesaji(f"{hedef_s.bolge} sunucusunda çıkarılacak aktif simüle oyuncu bulunamadı.", "uyari")
+                    elif alt == "4":
+                        bolge = input("Temizlenecek sunucu bölgesi (hepsi için boş bırakın): ").strip()
+                        if bolge:
+                            hedef_s = Server.sunucu_sec(bolge)
+                            silinen = self._simule_botlari_temizle(hedef_s)
+                            durum_mesaji(f"{hedef_s.bolge} sunucusundan {silinen} simüle oyuncu temizlendi.", "basari")
+                        else:
+                            toplam_silinen = sum(self._simule_botlari_temizle(s) for s in Server.sunucu_listele())
+                            durum_mesaji(f"Tüm sunuculardan toplam {toplam_silinen} simüle oyuncu temizlendi.", "basari")
                 elif secim == "2":
                     if self._aktif_oyuncu_gerekli():
                         secilen_oyun = self._oyun_sec(sadece_yayinda=True)
@@ -689,22 +780,40 @@ class CloudGamingTUI:
                                 oturum = LowLatencySession(self.aktif_oyuncu.id, gid, self.billing, target_latency=hedef, **ortak)
                             else:
                                 raise ValueError("Geçersiz oturum türü.")
-                            durum_mesaji(f"Oturum başlatıldı! {oturum}", "basari")
+                            if oturum.status == "queued":
+                                durum_mesaji(
+                                    f"Sunucu ({oturum.server.bolge}) dolu! Kuyruğa alındınız -> Sıranız: #{oturum.sira}. "
+                                    f"'Aktif Oturum Yönetimi -> [6]' ile sırayı simüle ederek ilerletebilirsiniz.",
+                                    "uyari",
+                                )
+                            else:
+                                durum_mesaji(f"Oturum başlatıldı! {oturum}", "basari")
                 elif secim == "3":
                     if self._aktif_oyuncu_gerekli():
                         oturum = self.session_repo.aktif_oturumlar.get(self.aktif_oyuncu.id)
                         if oturum is None:
                             durum_mesaji("Aktif oturumunuz bulunmuyor.", "uyari")
                         else:
+                            guncel_durum = oturum.status
                             print(f"\nMevcut Oturum: {oturum}")
-                            print("[1] Duraklat  [2] Devam Et  [3] Bitrate Değiştir  [4] Süre Simüle Et (+dk)  [5] Oturumu Bitir")
+                            if guncel_durum == "queued":
+                                kuyruk_tipi = "Öncelikli Kuyruk" if oturum.player_id in oturum.server.oncelikli_kuyruk else "Normal Kuyruk"
+                                print(f"  {SARI}{KALIN}⏳ BEKLEME DURUMUNDA | {kuyruk_tipi} | Güncel Sıranız: #{oturum.sira}{SIFIRLA}")
+                            print("[1] Duraklat  [2] Devam Et  [3] Bitrate Değiştir  [4] Süre Simüle Et (+dk)")
+                            print("[5] Oturumu Bitir  [6] Kuyruğu İlerlet (+1 Koltuk Boşalt)  [7] Sunucuyu Doldur (Simülasyon)")
                             islem = input("İşlem: ").strip()
                             if islem == "1":
                                 oturum.pause()
                                 durum_mesaji(f"Oturum duraklatıldı. Süre: {oturum.duration_minutes} dk", "basari")
                             elif islem == "2":
                                 oturum.resume()
-                                durum_mesaji(f"Oturum durumu: {oturum.status}", "basari")
+                                if oturum.status == "queued":
+                                    durum_mesaji(
+                                        f"Sunucu dolu olduğu için Öncelikli Kuyruğa alındınız! Sıranız: #{oturum.sira}",
+                                        "uyari",
+                                    )
+                                else:
+                                    durum_mesaji(f"Oturum devam ediyor -> durum: {oturum.status}", "basari")
                             elif islem == "3":
                                 if not isinstance(oturum, HighQualitySession):
                                     raise OturumDurumHatasi("Bitrate yalnızca HighQualitySession için değiştirilebilir.")
@@ -728,6 +837,25 @@ class CloudGamingTUI:
                                 )
                                 if oturum.unlocked_achievements:
                                     durum_mesaji(f"Yeni açılan başarımlar (Modül 4): {oturum.unlocked_achievements}", "basari")
+                            elif islem == "6":
+                                adet = tamsayi_iste("Kaç simüle oyuncu sunucudan çıksın", varsayilan=1)
+                                cikarilan = self._kuyruk_ilerlet(oturum.server, adet=adet)
+                                if cikarilan == 0:
+                                    durum_mesaji("Sunucuda çıkarılacak aktif simüle oyuncu yok.", "uyari")
+                                elif oturum.status == "running":
+                                    durum_mesaji("Sıranız geldi! Oturumunuz artık AKTİF ('running') durumda!", "basari")
+                                elif oturum.status == "queued":
+                                    durum_mesaji(f"Önden {cikarilan} oyuncu çıktı! Yeni kuyruk sıranız: #{oturum.sira}", "bilgi")
+                                else:
+                                    durum_mesaji(f"{cikarilan} simüle oyuncu çıkarıldı. Mevcut durumunuz: {oturum.status}", "bilgi")
+                            elif islem == "7":
+                                ek = tamsayi_iste("Kuyruğa eklenecek ekstra simüle oyuncu sayısı", varsayilan=1)
+                                aktif_ek, kuyruk_ek = self._sunucu_doldur(oturum.server, ek_kuyruk=ek)
+                                durum_mesaji(
+                                    f"{oturum.server.bolge} sunucusu dolduruldu (+{aktif_ek} aktif, +{kuyruk_ek} kuyrukta). "
+                                    f"Şimdi 'Duraklat -> Devam Et' yaparak Öncelikli Kuyruk akışını test edebilirsiniz!",
+                                    "basari",
+                                )
                 elif secim == "4":
                     oturum_turu = input("Oturum türü filtresi (boş=tümü): ").strip() or None
                     durum = input("Durum filtresi running/paused/queued (boş=tümü): ").strip() or None
@@ -827,68 +955,73 @@ class CloudGamingTUI:
                 elif secim == "3":
                     if self._aktif_oyuncu_gerekli():
                         pid_str = str(self.aktif_oyuncu.id)
-                        # Tum oyun basarimlarini (oyun_id, basarim_id) bazinda tekillestir; once oyuncunun kendi kaydini tercih et
-                        benzersiz: dict[tuple[str, str], object] = {}
-                        for a in self.ach_repo.get_all():
-                            anahtar = (a.game_id, a.achievement_id)
-                            if a.player_id == pid_str or anahtar not in benzersiz:
-                                benzersiz[anahtar] = a
-                        kayitlar = list(benzersiz.values())
+                        print(f"\n{KALIN}Başarımlarını görmek istediğiniz oyunu seçin:{SIFIRLA}")
+                        secilen_oyun = self._oyun_sec(sadece_yayinda=False)
+                        if secilen_oyun is not None:
+                            # Secilen oyunun basarimlarini (oyun_id, basarim_id) bazinda tekillestir; once oyuncunun kendi kaydini tercih et
+                            benzersiz: dict[tuple[str, str], object] = {}
+                            for a in self.ach_repo.get_by_game(secilen_oyun.game_id):
+                                anahtar = (a.game_id, a.achievement_id)
+                                if a.player_id == pid_str or anahtar not in benzersiz:
+                                    benzersiz[anahtar] = a
+                            kayitlar = list(benzersiz.values())
 
-                        satirlar = []
-                        for idx, a in enumerate(kayitlar, start=1):
-                            oyun = self.catalog_service.find_game(a.game_id)
-                            oyun_adi = oyun.title if oyun is not None else a.game_id
-                            if a.player_id == pid_str:
-                                kisisel_durum = a.status
-                                ozet = a.get_summary()
-                            else:
-                                acik_mi = self.player_ach_repo.has_unlocked(pid_str, a.game_id, a.achievement_id)
-                                kisisel_durum = "unlocked" if acik_mi else "locked"
-                                if isinstance(a, SecretAchievement) and not acik_mi:
-                                    ozet = "[Secret] Gizli Basarim - locked"
+                            satirlar = []
+                            for idx, a in enumerate(kayitlar, start=1):
+                                if a.player_id == pid_str:
+                                    kisisel_durum = a.status
+                                    ozet = a.get_summary()
                                 else:
-                                    ozet = a.get_summary().rsplit(a.status, 1)[0] + kisisel_durum
-                            satirlar.append([idx, a.achievement_id, oyun_adi, ozet, a.points, kisisel_durum])
-
-                        tablo_yazdir(
-                            ["#", "Başarım ID", "Oyun", "Özet", "Puan", "Durumunuz"],
-                            satirlar,
-                        )
-                        oyuncu_hedefleri = [p for p in self.progress_records if p.player_id == pid_str]
-                        if oyuncu_hedefleri:
-                            print(f"\n{KALIN}Süre Bazlı İlerleme Hedefleriniz:{SIFIRLA}")
-                            tablo_yazdir(
-                                ["Hedef ID", "Oyun ID", "İlerleme", "Tamamlama", "Puan", "Durum"],
-                                [
-                                    [p.achievement_id, p.game_id, f"{p.current}/{p.target} dk", f"%{p.completion_rate}", p.points, "unlocked" if p.unlocked else "in_progress"]
-                                    for p in oyuncu_hedefleri
-                                ],
-                            )
-                        if kayitlar:
-                            islem = input("\n[1] Aç  [2] Geri Al  [0] İptal: ").strip()
-                            if islem in ("1", "2"):
-                                secim_id = input("Sıra no (#) veya Başarım ID: ").strip()
-                                secilen_basarim = None
-                                if secim_id.isdigit() and 1 <= int(secim_id) <= len(kayitlar):
-                                    secilen_basarim = kayitlar[int(secim_id) - 1]
-                                    aid = secilen_basarim.achievement_id
-                                else:
-                                    aid = secim_id
-                                hedef_gid = secilen_basarim.game_id if secilen_basarim is not None else None
-                                if islem == "1":
-                                    deger_raw = input("İlerleme değeri (sayı, gizli kod veya virgüllü öğeler): ").strip()
-                                    if "," in deger_raw:
-                                        deger = [x.strip() for x in deger_raw.split(",") if x.strip()]
-                                    elif deger_raw.isdigit():
-                                        deger = int(deger_raw)
+                                    acik_mi = self.player_ach_repo.has_unlocked(pid_str, a.game_id, a.achievement_id)
+                                    kisisel_durum = "unlocked" if acik_mi else "locked"
+                                    if isinstance(a, SecretAchievement) and not acik_mi:
+                                        ozet = "[Secret] Gizli Basarim - locked"
                                     else:
-                                        deger = deger_raw
-                                    acildi = self.ach_service.unlock_achievement(aid, deger, player_id=self.aktif_oyuncu.id, game_id=hedef_gid)
-                                    durum_mesaji("Başarım açıldı ve player_achievements.json'a kaydedildi!" if acildi else "Koşul henüz sağlanmadı.", "basari" if acildi else "uyari")
-                                elif islem == "2":
-                                    geri = self.ach_service.revoke_achievement(aid, player_id=self.aktif_oyuncu.id, game_id=hedef_gid)
-                                    durum_mesaji("Başarım geri alındı." if geri else "Başarım bulunamadı.", "basari" if geri else "uyari")
+                                        ozet = a.get_summary().rsplit(a.status, 1)[0] + kisisel_durum
+                                satirlar.append([idx, a.achievement_id, a.__class__.__name__, ozet, a.points, kisisel_durum])
+
+                            print(f"\n{KALIN}{YESIL}★ {secilen_oyun.title} Başarımları ({len(kayitlar)} adet):{SIFIRLA}")
+                            tablo_yazdir(
+                                ["#", "Başarım ID", "Tür", "Özet", "Puan", "Durumunuz"],
+                                satirlar,
+                            )
+                            oyuncu_hedefleri = [
+                                p for p in self.progress_records
+                                if p.player_id == pid_str and p.game_id == secilen_oyun.game_id
+                            ]
+                            if oyuncu_hedefleri:
+                                print(f"\n{KALIN}Bu Oyundaki Süre Bazlı İlerleme Hedefleriniz:{SIFIRLA}")
+                                tablo_yazdir(
+                                    ["Hedef ID", "İlerleme", "Tamamlama", "Puan", "Durum"],
+                                    [
+                                        [p.achievement_id, f"{p.current}/{p.target} dk", f"%{p.completion_rate}", p.points, "unlocked" if p.unlocked else "in_progress"]
+                                        for p in oyuncu_hedefleri
+                                    ],
+                                )
+                            if kayitlar:
+                                islem = input("\n[1] Aç  [2] Geri Al  [0] İptal: ").strip()
+                                if islem in ("1", "2"):
+                                    secim_id = input("Sıra no (#) veya Başarım ID: ").strip()
+                                    secilen_basarim = None
+                                    if secim_id.isdigit() and 1 <= int(secim_id) <= len(kayitlar):
+                                        secilen_basarim = kayitlar[int(secim_id) - 1]
+                                        aid = secilen_basarim.achievement_id
+                                    else:
+                                        aid = secim_id
+                                    hedef_gid = secilen_basarim.game_id if secilen_basarim is not None else secilen_oyun.game_id
+                                    if islem == "1":
+                                        deger_raw = input("İlerleme değeri (sayı, gizli kod veya virgüllü öğeler): ").strip()
+                                        if "," in deger_raw:
+                                            deger = [x.strip() for x in deger_raw.split(",") if x.strip()]
+                                        elif deger_raw.isdigit():
+                                            deger = int(deger_raw)
+                                        else:
+                                            deger = deger_raw
+                                        acildi = self.ach_service.unlock_achievement(aid, deger, player_id=self.aktif_oyuncu.id, game_id=hedef_gid)
+                                        durum_mesaji("Başarım açıldı ve player_achievements.json'a kaydedildi!" if acildi else "Koşul henüz sağlanmadı.", "basari" if acildi else "uyari")
+                                    elif islem == "2":
+                                        geri = self.ach_service.revoke_achievement(aid, player_id=self.aktif_oyuncu.id, game_id=hedef_gid)
+                                        durum_mesaji("Başarım geri alındı." if geri else "Başarım bulunamadı.", "basari" if geri else "uyari")
                 elif secim == "4":
                     if self._aktif_oyuncu_gerekli():
                         print(f"\nMevcut Arkadaşlar: {self.social_service.get_friends(self.aktif_oyuncu.id)}")

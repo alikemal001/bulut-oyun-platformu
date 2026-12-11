@@ -51,8 +51,11 @@ class AchievementLeaderboard:
         players = sorted({
             AchievementBase._normalize_id(item.player_id, "player_id")
             for item in self.records
-            if clean_game_id is None
-            or AchievementBase._normalize_id(item.game_id, "game_id") == clean_game_id
+            if AchievementBase._normalize_id(item.player_id, "player_id") != "system"
+            and (
+                clean_game_id is None
+                or AchievementBase._normalize_id(item.game_id, "game_id") == clean_game_id
+            )
         })
         board = [self.player_summary(pid, game_id=clean_game_id) for pid in players]
         board.sort(key=lambda entry: (-entry["points"], -entry["unlocked_count"], entry["player_id"]))

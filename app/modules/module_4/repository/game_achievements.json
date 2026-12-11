@@ -1,99 +1,1984 @@
 {
-  "game_space_ops": [
-    "678160",
-    "455792",
-    "196260",
-    "852139",
-    "638362",
-    "631454"
+  "217479": [
+    "601001",
+    "601002",
+    "601003",
+    "601004",
+    "601005",
+    "601006",
+    "601007",
+    "601008",
+    "601009",
+    "601010",
+    "601011",
+    "601012"
   ],
-  "game_fantasy": [
-    "586877",
-    "178121"
+  "310412": [
+    "602001",
+    "602002",
+    "602003",
+    "602004",
+    "602005",
+    "602006",
+    "602007",
+    "602008",
+    "602009",
+    "602010",
+    "602011",
+    "602012"
+  ],
+  "310528": [
+    "603001",
+    "603002",
+    "603003",
+    "603004",
+    "603005",
+    "603006",
+    "603007",
+    "603008",
+    "603009",
+    "603010",
+    "603011",
+    "603012"
+  ],
+  "310644": [
+    "604001",
+    "604002",
+    "604003",
+    "604004",
+    "604005",
+    "604006",
+    "604007",
+    "604008",
+    "604009",
+    "604010",
+    "604011",
+    "604012"
+  ],
+  "310751": [
+    "605001",
+    "605002",
+    "605003",
+    "605004",
+    "605005",
+    "605006",
+    "605007",
+    "605008",
+    "605009",
+    "605010",
+    "605011",
+    "605012"
+  ],
+  "310863": [
+    "606001",
+    "606002",
+    "606003",
+    "606004",
+    "606005",
+    "606006",
+    "606007",
+    "606008",
+    "606009",
+    "606010",
+    "606011",
+    "606012"
+  ],
+  "310975": [
+    "607001",
+    "607002",
+    "607003",
+    "607004",
+    "607005",
+    "607006",
+    "607007",
+    "607008",
+    "607009",
+    "607010",
+    "607011",
+    "607012"
+  ],
+  "420118": [
+    "608001",
+    "608002",
+    "608003",
+    "608004",
+    "608005",
+    "608006",
+    "608007",
+    "608008",
+    "608009",
+    "608010",
+    "608011",
+    "608012"
+  ],
+  "420234": [
+    "609001",
+    "609002",
+    "609003",
+    "609004",
+    "609005",
+    "609006",
+    "609007",
+    "609008",
+    "609009",
+    "609010",
+    "609011",
+    "609012"
+  ],
+  "420349": [
+    "610001",
+    "610002",
+    "610003",
+    "610004",
+    "610005",
+    "610006",
+    "610007",
+    "610008",
+    "610009",
+    "610010",
+    "610011",
+    "610012"
+  ],
+  "420462": [
+    "611001",
+    "611002",
+    "611003",
+    "611004",
+    "611005",
+    "611006",
+    "611007",
+    "611008",
+    "611009",
+    "611010",
+    "611011",
+    "611012"
+  ],
+  "420577": [
+    "612001",
+    "612002",
+    "612003",
+    "612004",
+    "612005",
+    "612006",
+    "612007",
+    "612008",
+    "612009",
+    "612010",
+    "612011",
+    "612012"
+  ],
+  "530114": [
+    "613001",
+    "613002",
+    "613003",
+    "613004",
+    "613005",
+    "613006",
+    "613007",
+    "613008",
+    "613009",
+    "613010",
+    "613011",
+    "613012"
+  ],
+  "530229": [
+    "614001",
+    "614002",
+    "614003",
+    "614004",
+    "614005",
+    "614006",
+    "614007",
+    "614008",
+    "614009",
+    "614010",
+    "614011",
+    "614012"
+  ],
+  "530346": [
+    "615001",
+    "615002",
+    "615003",
+    "615004",
+    "615005",
+    "615006",
+    "615007",
+    "615008",
+    "615009",
+    "615010",
+    "615011",
+    "615012"
   ],
   "_records": [
     {
-      "achievement_id": "678160",
-      "player_id": "usr_101",
-      "game_id": "game_space_ops",
-      "points": 20,
-      "status": "unlocked",
+      "achievement_id": "601001",
+      "player_id": "system",
+      "game_id": "217479",
+      "points": 15,
+      "status": "locked",
       "target_chapter": 1,
       "ach_type": "StoryAchievement"
     },
     {
-      "achievement_id": "455792",
-      "player_id": "usr_101",
-      "game_id": "game_space_ops",
-      "points": 35,
+      "achievement_id": "601002",
+      "player_id": "system",
+      "game_id": "217479",
+      "points": 30,
+      "status": "locked",
+      "target_chapter": 5,
+      "ach_type": "StoryAchievement"
+    },
+    {
+      "achievement_id": "601003",
+      "player_id": "system",
+      "game_id": "217479",
+      "points": 50,
+      "status": "locked",
+      "target_chapter": 10,
+      "ach_type": "StoryAchievement"
+    },
+    {
+      "achievement_id": "601004",
+      "player_id": "system",
+      "game_id": "217479",
+      "points": 20,
       "status": "locked",
       "required_count": 10,
       "ach_type": "SkillAchievement"
     },
     {
-      "achievement_id": "196260",
-      "player_id": "usr_101",
-      "game_id": "game_space_ops",
-      "points": 50,
-      "status": "unlocked",
-      "secret_code": "NEBULA-7",
-      "title": "Gizli Galaksi",
-      "ach_type": "SecretAchievement"
-    },
-    {
-      "achievement_id": "586877",
-      "player_id": "usr_101",
-      "game_id": "game_fantasy",
+      "achievement_id": "601005",
+      "player_id": "system",
+      "game_id": "217479",
       "points": 40,
-      "status": "unlocked",
-      "required_items": [
-        "core",
-        "blade"
-      ],
-      "collected_items": [
-        "core",
-        "blade"
-      ],
-      "ach_type": "CollectionAchievement"
+      "status": "locked",
+      "required_count": 50,
+      "ach_type": "SkillAchievement"
     },
     {
-      "achievement_id": "852139",
-      "player_id": "usr_202",
-      "game_id": "game_space_ops",
-      "points": 25,
-      "status": "unlocked",
+      "achievement_id": "601006",
+      "player_id": "system",
+      "game_id": "217479",
+      "points": 65,
+      "status": "locked",
+      "required_count": 150,
+      "ach_type": "SkillAchievement"
+    },
+    {
+      "achievement_id": "601007",
+      "player_id": "system",
+      "game_id": "217479",
+      "points": 20,
+      "status": "locked",
       "required_friends": 1,
       "ach_type": "SocialAchievement"
     },
     {
-      "achievement_id": "638362",
-      "player_id": "usr_202",
-      "game_id": "game_space_ops",
-      "points": 30,
-      "status": "unlocked",
-      "event_code": "W26",
-      "required_score": 200,
+      "achievement_id": "601008",
+      "player_id": "system",
+      "game_id": "217479",
+      "points": 35,
+      "status": "locked",
+      "required_friends": 3,
+      "ach_type": "SocialAchievement"
+    },
+    {
+      "achievement_id": "601009",
+      "player_id": "system",
+      "game_id": "217479",
+      "points": 50,
+      "status": "locked",
+      "secret_code": "NIGHTCITY-77",
+      "title": "Night City Efsanesi",
+      "ach_type": "SecretAchievement"
+    },
+    {
+      "achievement_id": "601010",
+      "player_id": "system",
+      "game_id": "217479",
+      "points": 40,
+      "status": "locked",
+      "event_code": "ARASAKA-RAID",
+      "required_score": 500,
       "bonus_multiplier": 1.5,
       "ach_type": "EventAchievement"
     },
     {
-      "achievement_id": "631454",
-      "player_id": "usr_303",
-      "game_id": "game_space_ops",
+      "achievement_id": "601011",
+      "player_id": "system",
+      "game_id": "217479",
       "points": 45,
-      "status": "unlocked",
-      "target_streak": 3,
-      "best_streak": 3,
+      "status": "locked",
+      "target_streak": 7,
+      "best_streak": 0,
       "ach_type": "StreakAchievement"
     },
     {
-      "achievement_id": "178121",
-      "player_id": "usr_404",
-      "game_id": "game_fantasy",
+      "achievement_id": "601012",
+      "player_id": "system",
+      "game_id": "217479",
+      "points": 55,
+      "status": "locked",
+      "required_items": [
+        "Mantis Blade",
+        "Sandevistan",
+        "Cyberdeck",
+        "Smart Rifle"
+      ],
+      "collected_items": [],
+      "ach_type": "CollectionAchievement"
+    },
+    {
+      "achievement_id": "602001",
+      "player_id": "system",
+      "game_id": "310412",
       "points": 15,
-      "status": "revoked",
-      "target_chapter": 2,
+      "status": "locked",
+      "target_chapter": 1,
       "ach_type": "StoryAchievement"
+    },
+    {
+      "achievement_id": "602002",
+      "player_id": "system",
+      "game_id": "310412",
+      "points": 30,
+      "status": "locked",
+      "target_chapter": 12,
+      "ach_type": "StoryAchievement"
+    },
+    {
+      "achievement_id": "602003",
+      "player_id": "system",
+      "game_id": "310412",
+      "points": 50,
+      "status": "locked",
+      "target_chapter": 25,
+      "ach_type": "StoryAchievement"
+    },
+    {
+      "achievement_id": "602004",
+      "player_id": "system",
+      "game_id": "310412",
+      "points": 20,
+      "status": "locked",
+      "required_count": 15,
+      "ach_type": "SkillAchievement"
+    },
+    {
+      "achievement_id": "602005",
+      "player_id": "system",
+      "game_id": "310412",
+      "points": 40,
+      "status": "locked",
+      "required_count": 60,
+      "ach_type": "SkillAchievement"
+    },
+    {
+      "achievement_id": "602006",
+      "player_id": "system",
+      "game_id": "310412",
+      "points": 65,
+      "status": "locked",
+      "required_count": 120,
+      "ach_type": "SkillAchievement"
+    },
+    {
+      "achievement_id": "602007",
+      "player_id": "system",
+      "game_id": "310412",
+      "points": 20,
+      "status": "locked",
+      "required_friends": 1,
+      "ach_type": "SocialAchievement"
+    },
+    {
+      "achievement_id": "602008",
+      "player_id": "system",
+      "game_id": "310412",
+      "points": 35,
+      "status": "locked",
+      "required_friends": 3,
+      "ach_type": "SocialAchievement"
+    },
+    {
+      "achievement_id": "602009",
+      "player_id": "system",
+      "game_id": "310412",
+      "points": 50,
+      "status": "locked",
+      "secret_code": "KAER-MORHEN",
+      "title": "Beyaz Kurtun Sirri",
+      "ach_type": "SecretAchievement"
+    },
+    {
+      "achievement_id": "602010",
+      "player_id": "system",
+      "game_id": "310412",
+      "points": 40,
+      "status": "locked",
+      "event_code": "GWENT-OPEN",
+      "required_score": 350,
+      "bonus_multiplier": 1.5,
+      "ach_type": "EventAchievement"
+    },
+    {
+      "achievement_id": "602011",
+      "player_id": "system",
+      "game_id": "310412",
+      "points": 45,
+      "status": "locked",
+      "target_streak": 10,
+      "best_streak": 0,
+      "ach_type": "StreakAchievement"
+    },
+    {
+      "achievement_id": "602012",
+      "player_id": "system",
+      "game_id": "310412",
+      "points": 55,
+      "status": "locked",
+      "required_items": [
+        "Gumus Kilic",
+        "Igni Rünü",
+        "Kurt Madalyonu",
+        "Gwent Destesi"
+      ],
+      "collected_items": [],
+      "ach_type": "CollectionAchievement"
+    },
+    {
+      "achievement_id": "603001",
+      "player_id": "system",
+      "game_id": "310528",
+      "points": 15,
+      "status": "locked",
+      "target_chapter": 1,
+      "ach_type": "StoryAchievement"
+    },
+    {
+      "achievement_id": "603002",
+      "player_id": "system",
+      "game_id": "310528",
+      "points": 30,
+      "status": "locked",
+      "target_chapter": 9,
+      "ach_type": "StoryAchievement"
+    },
+    {
+      "achievement_id": "603003",
+      "player_id": "system",
+      "game_id": "310528",
+      "points": 50,
+      "status": "locked",
+      "target_chapter": 18,
+      "ach_type": "StoryAchievement"
+    },
+    {
+      "achievement_id": "603004",
+      "player_id": "system",
+      "game_id": "310528",
+      "points": 20,
+      "status": "locked",
+      "required_count": 20,
+      "ach_type": "SkillAchievement"
+    },
+    {
+      "achievement_id": "603005",
+      "player_id": "system",
+      "game_id": "310528",
+      "points": 40,
+      "status": "locked",
+      "required_count": 75,
+      "ach_type": "SkillAchievement"
+    },
+    {
+      "achievement_id": "603006",
+      "player_id": "system",
+      "game_id": "310528",
+      "points": 65,
+      "status": "locked",
+      "required_count": 200,
+      "ach_type": "SkillAchievement"
+    },
+    {
+      "achievement_id": "603007",
+      "player_id": "system",
+      "game_id": "310528",
+      "points": 20,
+      "status": "locked",
+      "required_friends": 1,
+      "ach_type": "SocialAchievement"
+    },
+    {
+      "achievement_id": "603008",
+      "player_id": "system",
+      "game_id": "310528",
+      "points": 35,
+      "status": "locked",
+      "required_friends": 4,
+      "ach_type": "SocialAchievement"
+    },
+    {
+      "achievement_id": "603009",
+      "player_id": "system",
+      "game_id": "310528",
+      "points": 50,
+      "status": "locked",
+      "secret_code": "BLACKWATER-99",
+      "title": "Vahsi Bati Efsanesi",
+      "ach_type": "SecretAchievement"
+    },
+    {
+      "achievement_id": "603010",
+      "player_id": "system",
+      "game_id": "310528",
+      "points": 40,
+      "status": "locked",
+      "event_code": "DEADEYE-DUEL",
+      "required_score": 400,
+      "bonus_multiplier": 1.5,
+      "ach_type": "EventAchievement"
+    },
+    {
+      "achievement_id": "603011",
+      "player_id": "system",
+      "game_id": "310528",
+      "points": 45,
+      "status": "locked",
+      "target_streak": 7,
+      "best_streak": 0,
+      "ach_type": "StreakAchievement"
+    },
+    {
+      "achievement_id": "603012",
+      "player_id": "system",
+      "game_id": "310528",
+      "points": 55,
+      "status": "locked",
+      "required_items": [
+        "Revolver",
+        "Efsanevi Post",
+        "Hazine Haritasi",
+        "Altin Kulce"
+      ],
+      "collected_items": [],
+      "ach_type": "CollectionAchievement"
+    },
+    {
+      "achievement_id": "604001",
+      "player_id": "system",
+      "game_id": "310644",
+      "points": 15,
+      "status": "locked",
+      "target_chapter": 1,
+      "ach_type": "StoryAchievement"
+    },
+    {
+      "achievement_id": "604002",
+      "player_id": "system",
+      "game_id": "310644",
+      "points": 30,
+      "status": "locked",
+      "target_chapter": 10,
+      "ach_type": "StoryAchievement"
+    },
+    {
+      "achievement_id": "604003",
+      "player_id": "system",
+      "game_id": "310644",
+      "points": 50,
+      "status": "locked",
+      "target_chapter": 20,
+      "ach_type": "StoryAchievement"
+    },
+    {
+      "achievement_id": "604004",
+      "player_id": "system",
+      "game_id": "310644",
+      "points": 20,
+      "status": "locked",
+      "required_count": 10,
+      "ach_type": "SkillAchievement"
+    },
+    {
+      "achievement_id": "604005",
+      "player_id": "system",
+      "game_id": "310644",
+      "points": 40,
+      "status": "locked",
+      "required_count": 40,
+      "ach_type": "SkillAchievement"
+    },
+    {
+      "achievement_id": "604006",
+      "player_id": "system",
+      "game_id": "310644",
+      "points": 65,
+      "status": "locked",
+      "required_count": 100,
+      "ach_type": "SkillAchievement"
+    },
+    {
+      "achievement_id": "604007",
+      "player_id": "system",
+      "game_id": "310644",
+      "points": 20,
+      "status": "locked",
+      "required_friends": 1,
+      "ach_type": "SocialAchievement"
+    },
+    {
+      "achievement_id": "604008",
+      "player_id": "system",
+      "game_id": "310644",
+      "points": 35,
+      "status": "locked",
+      "required_friends": 3,
+      "ach_type": "SocialAchievement"
+    },
+    {
+      "achievement_id": "604009",
+      "player_id": "system",
+      "game_id": "310644",
+      "points": 50,
+      "status": "locked",
+      "secret_code": "ERDTREE-LORD",
+      "title": "Elden Lordunun Sirri",
+      "ach_type": "SecretAchievement"
+    },
+    {
+      "achievement_id": "604010",
+      "player_id": "system",
+      "game_id": "310644",
+      "points": 40,
+      "status": "locked",
+      "event_code": "MALENIA-SLAY",
+      "required_score": 800,
+      "bonus_multiplier": 2.0,
+      "ach_type": "EventAchievement"
+    },
+    {
+      "achievement_id": "604011",
+      "player_id": "system",
+      "game_id": "310644",
+      "points": 45,
+      "status": "locked",
+      "target_streak": 14,
+      "best_streak": 0,
+      "ach_type": "StreakAchievement"
+    },
+    {
+      "achievement_id": "604012",
+      "player_id": "system",
+      "game_id": "310644",
+      "points": 55,
+      "status": "locked",
+      "required_items": [
+        "Buyuk Run",
+        "Katana",
+        "Kalkan",
+        "Kutsanmis Kul"
+      ],
+      "collected_items": [],
+      "ach_type": "CollectionAchievement"
+    },
+    {
+      "achievement_id": "605001",
+      "player_id": "system",
+      "game_id": "310751",
+      "points": 15,
+      "status": "locked",
+      "target_chapter": 1,
+      "ach_type": "StoryAchievement"
+    },
+    {
+      "achievement_id": "605002",
+      "player_id": "system",
+      "game_id": "310751",
+      "points": 30,
+      "status": "locked",
+      "target_chapter": 8,
+      "ach_type": "StoryAchievement"
+    },
+    {
+      "achievement_id": "605003",
+      "player_id": "system",
+      "game_id": "310751",
+      "points": 50,
+      "status": "locked",
+      "target_chapter": 16,
+      "ach_type": "StoryAchievement"
+    },
+    {
+      "achievement_id": "605004",
+      "player_id": "system",
+      "game_id": "310751",
+      "points": 20,
+      "status": "locked",
+      "required_count": 15,
+      "ach_type": "SkillAchievement"
+    },
+    {
+      "achievement_id": "605005",
+      "player_id": "system",
+      "game_id": "310751",
+      "points": 40,
+      "status": "locked",
+      "required_count": 50,
+      "ach_type": "SkillAchievement"
+    },
+    {
+      "achievement_id": "605006",
+      "player_id": "system",
+      "game_id": "310751",
+      "points": 65,
+      "status": "locked",
+      "required_count": 120,
+      "ach_type": "SkillAchievement"
+    },
+    {
+      "achievement_id": "605007",
+      "player_id": "system",
+      "game_id": "310751",
+      "points": 20,
+      "status": "locked",
+      "required_friends": 1,
+      "ach_type": "SocialAchievement"
+    },
+    {
+      "achievement_id": "605008",
+      "player_id": "system",
+      "game_id": "310751",
+      "points": 35,
+      "status": "locked",
+      "required_friends": 3,
+      "ach_type": "SocialAchievement"
+    },
+    {
+      "achievement_id": "605009",
+      "player_id": "system",
+      "game_id": "310751",
+      "points": 50,
+      "status": "locked",
+      "secret_code": "YGGDRASIL-9",
+      "title": "Dokuz Diyarin Koruyucusu",
+      "ach_type": "SecretAchievement"
+    },
+    {
+      "achievement_id": "605010",
+      "player_id": "system",
+      "game_id": "310751",
+      "points": 40,
+      "status": "locked",
+      "event_code": "VALKYRIE-CUP",
+      "required_score": 600,
+      "bonus_multiplier": 1.5,
+      "ach_type": "EventAchievement"
+    },
+    {
+      "achievement_id": "605011",
+      "player_id": "system",
+      "game_id": "310751",
+      "points": 45,
+      "status": "locked",
+      "target_streak": 7,
+      "best_streak": 0,
+      "ach_type": "StreakAchievement"
+    },
+    {
+      "achievement_id": "605012",
+      "player_id": "system",
+      "game_id": "310751",
+      "points": 55,
+      "status": "locked",
+      "required_items": [
+        "Leviathan Baltasi",
+        "Kaos Kiliclari",
+        "Draupnir Mizragi",
+        "Odin Kuzgunu"
+      ],
+      "collected_items": [],
+      "ach_type": "CollectionAchievement"
+    },
+    {
+      "achievement_id": "606001",
+      "player_id": "system",
+      "game_id": "310863",
+      "points": 15,
+      "status": "locked",
+      "target_chapter": 1,
+      "ach_type": "StoryAchievement"
+    },
+    {
+      "achievement_id": "606002",
+      "player_id": "system",
+      "game_id": "310863",
+      "points": 30,
+      "status": "locked",
+      "target_chapter": 6,
+      "ach_type": "StoryAchievement"
+    },
+    {
+      "achievement_id": "606003",
+      "player_id": "system",
+      "game_id": "310863",
+      "points": 50,
+      "status": "locked",
+      "target_chapter": 12,
+      "ach_type": "StoryAchievement"
+    },
+    {
+      "achievement_id": "606004",
+      "player_id": "system",
+      "game_id": "310863",
+      "points": 20,
+      "status": "locked",
+      "required_count": 25,
+      "ach_type": "SkillAchievement"
+    },
+    {
+      "achievement_id": "606005",
+      "player_id": "system",
+      "game_id": "310863",
+      "points": 40,
+      "status": "locked",
+      "required_count": 80,
+      "ach_type": "SkillAchievement"
+    },
+    {
+      "achievement_id": "606006",
+      "player_id": "system",
+      "game_id": "310863",
+      "points": 65,
+      "status": "locked",
+      "required_count": 200,
+      "ach_type": "SkillAchievement"
+    },
+    {
+      "achievement_id": "606007",
+      "player_id": "system",
+      "game_id": "310863",
+      "points": 20,
+      "status": "locked",
+      "required_friends": 1,
+      "ach_type": "SocialAchievement"
+    },
+    {
+      "achievement_id": "606008",
+      "player_id": "system",
+      "game_id": "310863",
+      "points": 35,
+      "status": "locked",
+      "required_friends": 2,
+      "ach_type": "SocialAchievement"
+    },
+    {
+      "achievement_id": "606009",
+      "player_id": "system",
+      "game_id": "310863",
+      "points": 50,
+      "status": "locked",
+      "secret_code": "HALLOWNEST-0",
+      "title": "Boslugun Kalbi",
+      "ach_type": "SecretAchievement"
+    },
+    {
+      "achievement_id": "606010",
+      "player_id": "system",
+      "game_id": "310863",
+      "points": 40,
+      "status": "locked",
+      "event_code": "PANTHEON-RUN",
+      "required_score": 450,
+      "bonus_multiplier": 1.5,
+      "ach_type": "EventAchievement"
+    },
+    {
+      "achievement_id": "606011",
+      "player_id": "system",
+      "game_id": "310863",
+      "points": 45,
+      "status": "locked",
+      "target_streak": 7,
+      "best_streak": 0,
+      "ach_type": "StreakAchievement"
+    },
+    {
+      "achievement_id": "606012",
+      "player_id": "system",
+      "game_id": "310863",
+      "points": 55,
+      "status": "locked",
+      "required_items": [
+        "Saf Civi",
+        "Golge Pelerini",
+        "Kral Tilsimi",
+        "Ruh Kristali"
+      ],
+      "collected_items": [],
+      "ach_type": "CollectionAchievement"
+    },
+    {
+      "achievement_id": "607001",
+      "player_id": "system",
+      "game_id": "310975",
+      "points": 15,
+      "status": "locked",
+      "target_chapter": 1,
+      "ach_type": "StoryAchievement"
+    },
+    {
+      "achievement_id": "607002",
+      "player_id": "system",
+      "game_id": "310975",
+      "points": 30,
+      "status": "locked",
+      "target_chapter": 7,
+      "ach_type": "StoryAchievement"
+    },
+    {
+      "achievement_id": "607003",
+      "player_id": "system",
+      "game_id": "310975",
+      "points": 50,
+      "status": "locked",
+      "target_chapter": 15,
+      "ach_type": "StoryAchievement"
+    },
+    {
+      "achievement_id": "607004",
+      "player_id": "system",
+      "game_id": "310975",
+      "points": 20,
+      "status": "locked",
+      "required_count": 10,
+      "ach_type": "SkillAchievement"
+    },
+    {
+      "achievement_id": "607005",
+      "player_id": "system",
+      "game_id": "310975",
+      "points": 40,
+      "status": "locked",
+      "required_count": 35,
+      "ach_type": "SkillAchievement"
+    },
+    {
+      "achievement_id": "607006",
+      "player_id": "system",
+      "game_id": "310975",
+      "points": 65,
+      "status": "locked",
+      "required_count": 90,
+      "ach_type": "SkillAchievement"
+    },
+    {
+      "achievement_id": "607007",
+      "player_id": "system",
+      "game_id": "310975",
+      "points": 20,
+      "status": "locked",
+      "required_friends": 1,
+      "ach_type": "SocialAchievement"
+    },
+    {
+      "achievement_id": "607008",
+      "player_id": "system",
+      "game_id": "310975",
+      "points": 35,
+      "status": "locked",
+      "required_friends": 4,
+      "ach_type": "SocialAchievement"
+    },
+    {
+      "achievement_id": "607009",
+      "player_id": "system",
+      "game_id": "310975",
+      "points": 50,
+      "status": "locked",
+      "secret_code": "NAT-20-CRIT",
+      "title": "Zarlarin Efendisi",
+      "ach_type": "SecretAchievement"
+    },
+    {
+      "achievement_id": "607010",
+      "player_id": "system",
+      "game_id": "310975",
+      "points": 40,
+      "status": "locked",
+      "event_code": "HONOUR-MODE",
+      "required_score": 700,
+      "bonus_multiplier": 2.0,
+      "ach_type": "EventAchievement"
+    },
+    {
+      "achievement_id": "607011",
+      "player_id": "system",
+      "game_id": "310975",
+      "points": 45,
+      "status": "locked",
+      "target_streak": 10,
+      "best_streak": 0,
+      "ach_type": "StreakAchievement"
+    },
+    {
+      "achievement_id": "607012",
+      "player_id": "system",
+      "game_id": "310975",
+      "points": 55,
+      "status": "locked",
+      "required_items": [
+        "Astral Prizma",
+        "Efsanevi Asa",
+        "Buyu Kitabi",
+        "Ejderha Zirhi"
+      ],
+      "collected_items": [],
+      "ach_type": "CollectionAchievement"
+    },
+    {
+      "achievement_id": "608001",
+      "player_id": "system",
+      "game_id": "420118",
+      "points": 15,
+      "status": "locked",
+      "target_chapter": 1,
+      "ach_type": "StoryAchievement"
+    },
+    {
+      "achievement_id": "608002",
+      "player_id": "system",
+      "game_id": "420118",
+      "points": 30,
+      "status": "locked",
+      "target_chapter": 3,
+      "ach_type": "StoryAchievement"
+    },
+    {
+      "achievement_id": "608003",
+      "player_id": "system",
+      "game_id": "420118",
+      "points": 50,
+      "status": "locked",
+      "target_chapter": 5,
+      "ach_type": "StoryAchievement"
+    },
+    {
+      "achievement_id": "608004",
+      "player_id": "system",
+      "game_id": "420118",
+      "points": 20,
+      "status": "locked",
+      "required_count": 25,
+      "ach_type": "SkillAchievement"
+    },
+    {
+      "achievement_id": "608005",
+      "player_id": "system",
+      "game_id": "420118",
+      "points": 40,
+      "status": "locked",
+      "required_count": 100,
+      "ach_type": "SkillAchievement"
+    },
+    {
+      "achievement_id": "608006",
+      "player_id": "system",
+      "game_id": "420118",
+      "points": 65,
+      "status": "locked",
+      "required_count": 300,
+      "ach_type": "SkillAchievement"
+    },
+    {
+      "achievement_id": "608007",
+      "player_id": "system",
+      "game_id": "420118",
+      "points": 20,
+      "status": "locked",
+      "required_friends": 2,
+      "ach_type": "SocialAchievement"
+    },
+    {
+      "achievement_id": "608008",
+      "player_id": "system",
+      "game_id": "420118",
+      "points": 35,
+      "status": "locked",
+      "required_friends": 5,
+      "ach_type": "SocialAchievement"
+    },
+    {
+      "achievement_id": "608009",
+      "player_id": "system",
+      "game_id": "420118",
+      "points": 50,
+      "status": "locked",
+      "secret_code": "CLUTCH-1V5",
+      "title": "Imkansiz Clutch",
+      "ach_type": "SecretAchievement"
+    },
+    {
+      "achievement_id": "608010",
+      "player_id": "system",
+      "game_id": "420118",
+      "points": 40,
+      "status": "locked",
+      "event_code": "MAJOR-2026",
+      "required_score": 500,
+      "bonus_multiplier": 1.5,
+      "ach_type": "EventAchievement"
+    },
+    {
+      "achievement_id": "608011",
+      "player_id": "system",
+      "game_id": "420118",
+      "points": 45,
+      "status": "locked",
+      "target_streak": 10,
+      "best_streak": 0,
+      "ach_type": "StreakAchievement"
+    },
+    {
+      "achievement_id": "608012",
+      "player_id": "system",
+      "game_id": "420118",
+      "points": 55,
+      "status": "locked",
+      "required_items": [
+        "AK-47",
+        "AWP",
+        "Desert Eagle",
+        "Defuse Kiti"
+      ],
+      "collected_items": [],
+      "ach_type": "CollectionAchievement"
+    },
+    {
+      "achievement_id": "609001",
+      "player_id": "system",
+      "game_id": "420234",
+      "points": 15,
+      "status": "locked",
+      "target_chapter": 1,
+      "ach_type": "StoryAchievement"
+    },
+    {
+      "achievement_id": "609002",
+      "player_id": "system",
+      "game_id": "420234",
+      "points": 30,
+      "status": "locked",
+      "target_chapter": 3,
+      "ach_type": "StoryAchievement"
+    },
+    {
+      "achievement_id": "609003",
+      "player_id": "system",
+      "game_id": "420234",
+      "points": 50,
+      "status": "locked",
+      "target_chapter": 5,
+      "ach_type": "StoryAchievement"
+    },
+    {
+      "achievement_id": "609004",
+      "player_id": "system",
+      "game_id": "420234",
+      "points": 20,
+      "status": "locked",
+      "required_count": 20,
+      "ach_type": "SkillAchievement"
+    },
+    {
+      "achievement_id": "609005",
+      "player_id": "system",
+      "game_id": "420234",
+      "points": 40,
+      "status": "locked",
+      "required_count": 80,
+      "ach_type": "SkillAchievement"
+    },
+    {
+      "achievement_id": "609006",
+      "player_id": "system",
+      "game_id": "420234",
+      "points": 65,
+      "status": "locked",
+      "required_count": 250,
+      "ach_type": "SkillAchievement"
+    },
+    {
+      "achievement_id": "609007",
+      "player_id": "system",
+      "game_id": "420234",
+      "points": 20,
+      "status": "locked",
+      "required_friends": 2,
+      "ach_type": "SocialAchievement"
+    },
+    {
+      "achievement_id": "609008",
+      "player_id": "system",
+      "game_id": "420234",
+      "points": 35,
+      "status": "locked",
+      "required_friends": 5,
+      "ach_type": "SocialAchievement"
+    },
+    {
+      "achievement_id": "609009",
+      "player_id": "system",
+      "game_id": "420234",
+      "points": 50,
+      "status": "locked",
+      "secret_code": "SPIKE-001",
+      "title": "Son Saniye Imha",
+      "ach_type": "SecretAchievement"
+    },
+    {
+      "achievement_id": "609010",
+      "player_id": "system",
+      "game_id": "420234",
+      "points": 40,
+      "status": "locked",
+      "event_code": "VCT-RADIANT",
+      "required_score": 550,
+      "bonus_multiplier": 1.5,
+      "ach_type": "EventAchievement"
+    },
+    {
+      "achievement_id": "609011",
+      "player_id": "system",
+      "game_id": "420234",
+      "points": 45,
+      "status": "locked",
+      "target_streak": 10,
+      "best_streak": 0,
+      "ach_type": "StreakAchievement"
+    },
+    {
+      "achievement_id": "609012",
+      "player_id": "system",
+      "game_id": "420234",
+      "points": 55,
+      "status": "locked",
+      "required_items": [
+        "Vandal",
+        "Phantom",
+        "Operator",
+        "Spike"
+      ],
+      "collected_items": [],
+      "ach_type": "CollectionAchievement"
+    },
+    {
+      "achievement_id": "610001",
+      "player_id": "system",
+      "game_id": "420349",
+      "points": 15,
+      "status": "locked",
+      "target_chapter": 1,
+      "ach_type": "StoryAchievement"
+    },
+    {
+      "achievement_id": "610002",
+      "player_id": "system",
+      "game_id": "420349",
+      "points": 30,
+      "status": "locked",
+      "target_chapter": 3,
+      "ach_type": "StoryAchievement"
+    },
+    {
+      "achievement_id": "610003",
+      "player_id": "system",
+      "game_id": "420349",
+      "points": 50,
+      "status": "locked",
+      "target_chapter": 5,
+      "ach_type": "StoryAchievement"
+    },
+    {
+      "achievement_id": "610004",
+      "player_id": "system",
+      "game_id": "420349",
+      "points": 20,
+      "status": "locked",
+      "required_count": 15,
+      "ach_type": "SkillAchievement"
+    },
+    {
+      "achievement_id": "610005",
+      "player_id": "system",
+      "game_id": "420349",
+      "points": 40,
+      "status": "locked",
+      "required_count": 60,
+      "ach_type": "SkillAchievement"
+    },
+    {
+      "achievement_id": "610006",
+      "player_id": "system",
+      "game_id": "420349",
+      "points": 65,
+      "status": "locked",
+      "required_count": 180,
+      "ach_type": "SkillAchievement"
+    },
+    {
+      "achievement_id": "610007",
+      "player_id": "system",
+      "game_id": "420349",
+      "points": 20,
+      "status": "locked",
+      "required_friends": 2,
+      "ach_type": "SocialAchievement"
+    },
+    {
+      "achievement_id": "610008",
+      "player_id": "system",
+      "game_id": "420349",
+      "points": 35,
+      "status": "locked",
+      "required_friends": 5,
+      "ach_type": "SocialAchievement"
+    },
+    {
+      "achievement_id": "610009",
+      "player_id": "system",
+      "game_id": "420349",
+      "points": 50,
+      "status": "locked",
+      "secret_code": "PENTAKILL-GG",
+      "title": "Vadi Efsanesi",
+      "ach_type": "SecretAchievement"
+    },
+    {
+      "achievement_id": "610010",
+      "player_id": "system",
+      "game_id": "420349",
+      "points": 40,
+      "status": "locked",
+      "event_code": "WORLDS-CUP",
+      "required_score": 600,
+      "bonus_multiplier": 2.0,
+      "ach_type": "EventAchievement"
+    },
+    {
+      "achievement_id": "610011",
+      "player_id": "system",
+      "game_id": "420349",
+      "points": 45,
+      "status": "locked",
+      "target_streak": 14,
+      "best_streak": 0,
+      "ach_type": "StreakAchievement"
+    },
+    {
+      "achievement_id": "610012",
+      "player_id": "system",
+      "game_id": "420349",
+      "points": 55,
+      "status": "locked",
+      "required_items": [
+        "Ebedi Kilic",
+        "Rabadon Sapkasi",
+        "Baron Guclendirmesi",
+        "Ejderha Ruhu"
+      ],
+      "collected_items": [],
+      "ach_type": "CollectionAchievement"
+    },
+    {
+      "achievement_id": "611001",
+      "player_id": "system",
+      "game_id": "420462",
+      "points": 15,
+      "status": "locked",
+      "target_chapter": 1,
+      "ach_type": "StoryAchievement"
+    },
+    {
+      "achievement_id": "611002",
+      "player_id": "system",
+      "game_id": "420462",
+      "points": 30,
+      "status": "locked",
+      "target_chapter": 3,
+      "ach_type": "StoryAchievement"
+    },
+    {
+      "achievement_id": "611003",
+      "player_id": "system",
+      "game_id": "420462",
+      "points": 50,
+      "status": "locked",
+      "target_chapter": 5,
+      "ach_type": "StoryAchievement"
+    },
+    {
+      "achievement_id": "611004",
+      "player_id": "system",
+      "game_id": "420462",
+      "points": 20,
+      "status": "locked",
+      "required_count": 20,
+      "ach_type": "SkillAchievement"
+    },
+    {
+      "achievement_id": "611005",
+      "player_id": "system",
+      "game_id": "420462",
+      "points": 40,
+      "status": "locked",
+      "required_count": 75,
+      "ach_type": "SkillAchievement"
+    },
+    {
+      "achievement_id": "611006",
+      "player_id": "system",
+      "game_id": "420462",
+      "points": 65,
+      "status": "locked",
+      "required_count": 200,
+      "ach_type": "SkillAchievement"
+    },
+    {
+      "achievement_id": "611007",
+      "player_id": "system",
+      "game_id": "420462",
+      "points": 20,
+      "status": "locked",
+      "required_friends": 2,
+      "ach_type": "SocialAchievement"
+    },
+    {
+      "achievement_id": "611008",
+      "player_id": "system",
+      "game_id": "420462",
+      "points": 35,
+      "status": "locked",
+      "required_friends": 3,
+      "ach_type": "SocialAchievement"
+    },
+    {
+      "achievement_id": "611009",
+      "player_id": "system",
+      "game_id": "420462",
+      "points": 50,
+      "status": "locked",
+      "secret_code": "APEX-PRED",
+      "title": "Arenanin Hakimi",
+      "ach_type": "SecretAchievement"
+    },
+    {
+      "achievement_id": "611010",
+      "player_id": "system",
+      "game_id": "420462",
+      "points": 40,
+      "status": "locked",
+      "event_code": "ALGS-SPLIT",
+      "required_score": 500,
+      "bonus_multiplier": 1.5,
+      "ach_type": "EventAchievement"
+    },
+    {
+      "achievement_id": "611011",
+      "player_id": "system",
+      "game_id": "420462",
+      "points": 45,
+      "status": "locked",
+      "target_streak": 7,
+      "best_streak": 0,
+      "ach_type": "StreakAchievement"
+    },
+    {
+      "achievement_id": "611012",
+      "player_id": "system",
+      "game_id": "420462",
+      "points": 55,
+      "status": "locked",
+      "required_items": [
+        "Kirmizi Evo",
+        "Kraber",
+        "R-301",
+        "Anka Kiti"
+      ],
+      "collected_items": [],
+      "ach_type": "CollectionAchievement"
+    },
+    {
+      "achievement_id": "612001",
+      "player_id": "system",
+      "game_id": "420577",
+      "points": 15,
+      "status": "locked",
+      "target_chapter": 1,
+      "ach_type": "StoryAchievement"
+    },
+    {
+      "achievement_id": "612002",
+      "player_id": "system",
+      "game_id": "420577",
+      "points": 30,
+      "status": "locked",
+      "target_chapter": 3,
+      "ach_type": "StoryAchievement"
+    },
+    {
+      "achievement_id": "612003",
+      "player_id": "system",
+      "game_id": "420577",
+      "points": 50,
+      "status": "locked",
+      "target_chapter": 5,
+      "ach_type": "StoryAchievement"
+    },
+    {
+      "achievement_id": "612004",
+      "player_id": "system",
+      "game_id": "420577",
+      "points": 20,
+      "status": "locked",
+      "required_count": 10,
+      "ach_type": "SkillAchievement"
+    },
+    {
+      "achievement_id": "612005",
+      "player_id": "system",
+      "game_id": "420577",
+      "points": 40,
+      "status": "locked",
+      "required_count": 50,
+      "ach_type": "SkillAchievement"
+    },
+    {
+      "achievement_id": "612006",
+      "player_id": "system",
+      "game_id": "420577",
+      "points": 65,
+      "status": "locked",
+      "required_count": 150,
+      "ach_type": "SkillAchievement"
+    },
+    {
+      "achievement_id": "612007",
+      "player_id": "system",
+      "game_id": "420577",
+      "points": 20,
+      "status": "locked",
+      "required_friends": 1,
+      "ach_type": "SocialAchievement"
+    },
+    {
+      "achievement_id": "612008",
+      "player_id": "system",
+      "game_id": "420577",
+      "points": 35,
+      "status": "locked",
+      "required_friends": 4,
+      "ach_type": "SocialAchievement"
+    },
+    {
+      "achievement_id": "612009",
+      "player_id": "system",
+      "game_id": "420577",
+      "points": 50,
+      "status": "locked",
+      "secret_code": "FLIP-RESET",
+      "title": "Hava Akrobati",
+      "ach_type": "SecretAchievement"
+    },
+    {
+      "achievement_id": "612010",
+      "player_id": "system",
+      "game_id": "420577",
+      "points": 40,
+      "status": "locked",
+      "event_code": "RLCS-OPEN",
+      "required_score": 400,
+      "bonus_multiplier": 1.5,
+      "ach_type": "EventAchievement"
+    },
+    {
+      "achievement_id": "612011",
+      "player_id": "system",
+      "game_id": "420577",
+      "points": 45,
+      "status": "locked",
+      "target_streak": 7,
+      "best_streak": 0,
+      "ach_type": "StreakAchievement"
+    },
+    {
+      "achievement_id": "612012",
+      "player_id": "system",
+      "game_id": "420577",
+      "points": 55,
+      "status": "locked",
+      "required_items": [
+        "Octane",
+        "Fennec",
+        "Turbo Izi",
+        "Gol Patlamasi"
+      ],
+      "collected_items": [],
+      "ach_type": "CollectionAchievement"
+    },
+    {
+      "achievement_id": "613001",
+      "player_id": "system",
+      "game_id": "530114",
+      "points": 15,
+      "status": "locked",
+      "target_chapter": 1,
+      "ach_type": "StoryAchievement"
+    },
+    {
+      "achievement_id": "613002",
+      "player_id": "system",
+      "game_id": "530114",
+      "points": 30,
+      "status": "locked",
+      "target_chapter": 4,
+      "ach_type": "StoryAchievement"
+    },
+    {
+      "achievement_id": "613003",
+      "player_id": "system",
+      "game_id": "530114",
+      "points": 50,
+      "status": "locked",
+      "target_chapter": 8,
+      "ach_type": "StoryAchievement"
+    },
+    {
+      "achievement_id": "613004",
+      "player_id": "system",
+      "game_id": "530114",
+      "points": 20,
+      "status": "locked",
+      "required_count": 15,
+      "ach_type": "SkillAchievement"
+    },
+    {
+      "achievement_id": "613005",
+      "player_id": "system",
+      "game_id": "530114",
+      "points": 40,
+      "status": "locked",
+      "required_count": 45,
+      "ach_type": "SkillAchievement"
+    },
+    {
+      "achievement_id": "613006",
+      "player_id": "system",
+      "game_id": "530114",
+      "points": 65,
+      "status": "locked",
+      "required_count": 100,
+      "ach_type": "SkillAchievement"
+    },
+    {
+      "achievement_id": "613007",
+      "player_id": "system",
+      "game_id": "530114",
+      "points": 20,
+      "status": "locked",
+      "required_friends": 1,
+      "ach_type": "SocialAchievement"
+    },
+    {
+      "achievement_id": "613008",
+      "player_id": "system",
+      "game_id": "530114",
+      "points": 35,
+      "status": "locked",
+      "required_friends": 2,
+      "ach_type": "SocialAchievement"
+    },
+    {
+      "achievement_id": "613009",
+      "player_id": "system",
+      "game_id": "530114",
+      "points": 50,
+      "status": "locked",
+      "secret_code": "CITY-17-VR",
+      "title": "Direnisin Sesi",
+      "ach_type": "SecretAchievement"
+    },
+    {
+      "achievement_id": "613010",
+      "player_id": "system",
+      "game_id": "530114",
+      "points": 40,
+      "status": "locked",
+      "event_code": "COMBINE-OP",
+      "required_score": 350,
+      "bonus_multiplier": 1.5,
+      "ach_type": "EventAchievement"
+    },
+    {
+      "achievement_id": "613011",
+      "player_id": "system",
+      "game_id": "530114",
+      "points": 45,
+      "status": "locked",
+      "target_streak": 7,
+      "best_streak": 0,
+      "ach_type": "StreakAchievement"
+    },
+    {
+      "achievement_id": "613012",
+      "player_id": "system",
+      "game_id": "530114",
+      "points": 55,
+      "status": "locked",
+      "required_items": [
+        "Yercekimi Eldiveni",
+        "Recine",
+        "Multitool",
+        "Enerji Hucreleri"
+      ],
+      "collected_items": [],
+      "ach_type": "CollectionAchievement"
+    },
+    {
+      "achievement_id": "614001",
+      "player_id": "system",
+      "game_id": "530229",
+      "points": 15,
+      "status": "locked",
+      "target_chapter": 1,
+      "ach_type": "StoryAchievement"
+    },
+    {
+      "achievement_id": "614002",
+      "player_id": "system",
+      "game_id": "530229",
+      "points": 30,
+      "status": "locked",
+      "target_chapter": 3,
+      "ach_type": "StoryAchievement"
+    },
+    {
+      "achievement_id": "614003",
+      "player_id": "system",
+      "game_id": "530229",
+      "points": 50,
+      "status": "locked",
+      "target_chapter": 5,
+      "ach_type": "StoryAchievement"
+    },
+    {
+      "achievement_id": "614004",
+      "player_id": "system",
+      "game_id": "530229",
+      "points": 20,
+      "status": "locked",
+      "required_count": 50,
+      "ach_type": "SkillAchievement"
+    },
+    {
+      "achievement_id": "614005",
+      "player_id": "system",
+      "game_id": "530229",
+      "points": 40,
+      "status": "locked",
+      "required_count": 200,
+      "ach_type": "SkillAchievement"
+    },
+    {
+      "achievement_id": "614006",
+      "player_id": "system",
+      "game_id": "530229",
+      "points": 65,
+      "status": "locked",
+      "required_count": 500,
+      "ach_type": "SkillAchievement"
+    },
+    {
+      "achievement_id": "614007",
+      "player_id": "system",
+      "game_id": "530229",
+      "points": 20,
+      "status": "locked",
+      "required_friends": 1,
+      "ach_type": "SocialAchievement"
+    },
+    {
+      "achievement_id": "614008",
+      "player_id": "system",
+      "game_id": "530229",
+      "points": 35,
+      "status": "locked",
+      "required_friends": 3,
+      "ach_type": "SocialAchievement"
+    },
+    {
+      "achievement_id": "614009",
+      "player_id": "system",
+      "game_id": "530229",
+      "points": 50,
+      "status": "locked",
+      "secret_code": "FULL-COMBO-S",
+      "title": "Ritim Ustasi",
+      "ach_type": "SecretAchievement"
+    },
+    {
+      "achievement_id": "614010",
+      "player_id": "system",
+      "game_id": "530229",
+      "points": 40,
+      "status": "locked",
+      "event_code": "EXPERT-PLUS",
+      "required_score": 900,
+      "bonus_multiplier": 2.0,
+      "ach_type": "EventAchievement"
+    },
+    {
+      "achievement_id": "614011",
+      "player_id": "system",
+      "game_id": "530229",
+      "points": 45,
+      "status": "locked",
+      "target_streak": 14,
+      "best_streak": 0,
+      "ach_type": "StreakAchievement"
+    },
+    {
+      "achievement_id": "614012",
+      "player_id": "system",
+      "game_id": "530229",
+      "points": 55,
+      "status": "locked",
+      "required_items": [
+        "Kirmizi Kilic",
+        "Mavi Kilic",
+        "Neon Arena",
+        "Altin Nota"
+      ],
+      "collected_items": [],
+      "ach_type": "CollectionAchievement"
+    },
+    {
+      "achievement_id": "615001",
+      "player_id": "system",
+      "game_id": "530346",
+      "points": 15,
+      "status": "locked",
+      "target_chapter": 1,
+      "ach_type": "StoryAchievement"
+    },
+    {
+      "achievement_id": "615002",
+      "player_id": "system",
+      "game_id": "530346",
+      "points": 30,
+      "status": "locked",
+      "target_chapter": 3,
+      "ach_type": "StoryAchievement"
+    },
+    {
+      "achievement_id": "615003",
+      "player_id": "system",
+      "game_id": "530346",
+      "points": 50,
+      "status": "locked",
+      "target_chapter": 6,
+      "ach_type": "StoryAchievement"
+    },
+    {
+      "achievement_id": "615004",
+      "player_id": "system",
+      "game_id": "530346",
+      "points": 20,
+      "status": "locked",
+      "required_count": 20,
+      "ach_type": "SkillAchievement"
+    },
+    {
+      "achievement_id": "615005",
+      "player_id": "system",
+      "game_id": "530346",
+      "points": 40,
+      "status": "locked",
+      "required_count": 60,
+      "ach_type": "SkillAchievement"
+    },
+    {
+      "achievement_id": "615006",
+      "player_id": "system",
+      "game_id": "530346",
+      "points": 65,
+      "status": "locked",
+      "required_count": 150,
+      "ach_type": "SkillAchievement"
+    },
+    {
+      "achievement_id": "615007",
+      "player_id": "system",
+      "game_id": "530346",
+      "points": 20,
+      "status": "locked",
+      "required_friends": 1,
+      "ach_type": "SocialAchievement"
+    },
+    {
+      "achievement_id": "615008",
+      "player_id": "system",
+      "game_id": "530346",
+      "points": 35,
+      "status": "locked",
+      "required_friends": 2,
+      "ach_type": "SocialAchievement"
+    },
+    {
+      "achievement_id": "615009",
+      "player_id": "system",
+      "game_id": "530346",
+      "points": 50,
+      "status": "locked",
+      "secret_code": "SUPER-HOT-VR",
+      "title": "Zamanin Efendisi",
+      "ach_type": "SecretAchievement"
+    },
+    {
+      "achievement_id": "615010",
+      "player_id": "system",
+      "game_id": "530346",
+      "points": 40,
+      "status": "locked",
+      "event_code": "ENDLESS-VR",
+      "required_score": 450,
+      "bonus_multiplier": 1.5,
+      "ach_type": "EventAchievement"
+    },
+    {
+      "achievement_id": "615011",
+      "player_id": "system",
+      "game_id": "530346",
+      "points": 45,
+      "status": "locked",
+      "target_streak": 7,
+      "best_streak": 0,
+      "ach_type": "StreakAchievement"
+    },
+    {
+      "achievement_id": "615012",
+      "player_id": "system",
+      "game_id": "530346",
+      "points": 55,
+      "status": "locked",
+      "required_items": [
+        "Katana",
+        "Pompalı",
+        "Tabanca",
+        "Kristal Piramit"
+      ],
+      "collected_items": [],
+      "ach_type": "CollectionAchievement"
     }
   ]
 }

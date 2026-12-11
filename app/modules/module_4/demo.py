@@ -1,4 +1,5 @@
 import sys
+import tempfile
 from pathlib import Path
 
 # Doğrudan dosya çalıştırıldığında proje kökünü import yoluna ekler
@@ -27,6 +28,14 @@ def run_demo(
     game_json_path: str | Path | None = None,
     player_json_path: str | Path | None = None,
 ) -> dict:
+    # Dosya yolu verilmezse kalici JSON verilerini ezmemek icin gecici dizin kullan
+    if game_json_path is None and player_json_path is None:
+        with tempfile.TemporaryDirectory() as gecici_dizin:
+            return run_demo(
+                game_json_path=Path(gecici_dizin) / "game_achievements.json",
+                player_json_path=Path(gecici_dizin) / "player_achievements.json",
+            )
+
     repo_dir = Path(__file__).resolve().parent / "repository"
     game_path = Path(game_json_path) if game_json_path is not None else repo_dir / "game_achievements.json"
     player_path = Path(player_json_path) if player_json_path is not None else repo_dir / "player_achievements.json"

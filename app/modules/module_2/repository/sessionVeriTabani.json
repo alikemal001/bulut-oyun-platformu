@@ -7,6 +7,30 @@
             "baslangic_zamani": "2026-12-10 20:42:56",
             "sure_dakika": 24,
             "maliyet_tl": 600
+        },
+        "697156": {
+            "oturum_turu": "StandardSession",
+            "game_id": 217479,
+            "sunucu_bolge": "TR",
+            "baslangic_zamani": "2026-12-11 20:05:45",
+            "sure_dakika": 0,
+            "maliyet_tl": 0
+        },
+        "176431": {
+            "oturum_turu": "StandardSession",
+            "game_id": 217479,
+            "sunucu_bolge": "TR",
+            "baslangic_zamani": "2026-12-11 20:11:58",
+            "sure_dakika": 1,
+            "maliyet_tl": 10
+        },
+        "539732": {
+            "oturum_turu": "StandardSession",
+            "game_id": 217479,
+            "sunucu_bolge": "TR",
+            "baslangic_zamani": "2026-12-11 20:15:48",
+            "sure_dakika": 82,
+            "maliyet_tl": 820
         }
     },
     "739421": {

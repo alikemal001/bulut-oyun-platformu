@@ -1,6 +1,6 @@
 {
     "bakiyeler": {
-        "175347": 10675.0,
+        "175347": 9845.0,
         "739421": 102820.0
     },
     "islemler": [
@@ -107,6 +107,22 @@
             "islem_turu": "bonus",
             "aciklama": "%10 Yükleme Bonusu",
             "tarih": "2026-12-10 22:11:18"
+        },
+        {
+            "islem_id": 837481,
+            "player_id": 175347,
+            "tutar": 10.0,
+            "islem_turu": "harcama",
+            "aciklama": "StandardSession (1 dk) - ID:176431",
+            "tarih": "2026-12-11 20:15:19"
+        },
+        {
+            "islem_id": 444550,
+            "player_id": 175347,
+            "tutar": 820.0,
+            "islem_turu": "harcama",
+            "aciklama": "StandardSession (82 dk) - ID:539732",
+            "tarih": "2026-12-11 20:16:55"
         }
     ]
 }
